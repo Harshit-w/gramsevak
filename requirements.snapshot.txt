@@ -38,7 +38,7 @@ httptools==0.7.1
 httpx==0.28.1
 httpx-sse==0.4.3
 httpx2==2.16.0
-huggingface_hub==2.2.0
+huggingface_hub==2.3.0
 idna==3.20
 importlib_metadata==8.7.1
 importlib_resources==7.1.0
