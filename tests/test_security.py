@@ -145,6 +145,24 @@ class ProductionSecurityTests(unittest.TestCase):
         self.assertEqual(self.client.delete(path, headers=self.auth(self.other_token)).status_code, 404)
         self.assertEqual(self.client.get(path + "/messages", headers=self.auth()).status_code, 200)
 
+    def test_streaming_cache_uses_verified_account_and_chat_identity(self):
+        created = self.client.post("/api/general-assistant/chats", headers=self.auth())
+        self.assertEqual(created.status_code, 201)
+        chat_id = created.json()["id"]
+        with patch("app.general_assistant.stream_general_reply", return_value=iter([
+            {"type": "complete", "content": "Synthetic test answer", "timings": {}},
+        ])) as generate:
+            response = self.client.post(f"/api/general-assistant/chats/{chat_id}/messages",
+                                       headers=self.auth(), json={"message": "Synthetic question", "stream": True})
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('"type": "done"', response.text)
+        self.assertEqual(generate.call_args.kwargs["user_id"], self.user_id)
+        self.assertIsInstance(generate.call_args.kwargs["auth_version"], int)
+        scope = generate.call_args.kwargs["cache_scope"]
+        self.assertEqual(scope[0], chat_id)
+        self.assertIsInstance(scope[1], str)
+        self.assertEqual(len(scope[1]), 32)
+
     def test_body_limit_rejects_oversized_credentials(self):
         response = self.client.post("/api/auth/login", content=b"x" * 9000, headers={"Content-Type": "application/json"})
         self.assertEqual(response.status_code, 413)

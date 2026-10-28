@@ -153,7 +153,9 @@ def send_message(
                 return "data: " + json.dumps(payload, ensure_ascii=False) + "\n\n"
 
             try:
-                for item in stream_general_reply(context, language=request.language):
+                for item in stream_general_reply(context, language=request.language,
+                                                 user_id=user_id, auth_version=auth_version,
+                                                 cache_scope=(chat_id, generation)):
                     if item["type"] != "complete":
                         yield event(item)
                         continue

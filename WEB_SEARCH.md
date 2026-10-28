@@ -86,10 +86,27 @@ JSON errors because the application's global exception handler otherwise masks
 all 5xx details. No global security-handler behavior was weakened.
 
 Every request performs a fresh search before answer-cache lookup. Cache keys
-include fresh evidence, model, language, prompt, and the existing history/account
-scope. The new `groq-web:v2` namespace rejects old direct answers. Streaming
-bypasses completed-answer caching so it can start progressively. Existing Redis
-coordination and local caching remain available for JSON clients.
+include fresh evidence, model, language, prompt, authenticated account ID, session
+version, chat ID and chat generation, including the first question in a chat.
+The `groq-web:v3` namespace separates these entries from older shared-question
+and direct-answer keys. Both JSON and streaming requests can reuse completed
+replies through Redis. Streaming misses retain incremental drafts and publish
+only after successful completion; failed/cancelled streams are never cached.
+Streaming misses do not coalesce with other concurrent generators. JSON clients
+retain existing local caching and cross-worker request coalescing. A cache hit
+avoids the Groq generation, not fresh web search or its provider quota/cost.
+
+`compose.yaml` connects the app to `general-redis` on a dedicated internal cache
+network, waits for Redis health at startup, and publishes no Redis host port.
+Cache retention defaults to 300 seconds (`GENERAL_CACHE_TTL_SECONDS`, bounded
+to 1-3600 seconds). Redis is limited to 64 MiB under a 128 MiB container limit;
+`noeviction` preserves coordination leases and lets cache writes fail safely
+when full. Connection/read/write failures fall back to generation. Redis has no
+disk persistence and is not the system of record for accounts/chats/uploads.
+Scheme queries retain their existing account-scoped in-memory cache; personal
+document and administrator responses are not put in this Redis cache. The old
+`compose.redis.yml` is a standalone host-development setup; use `compose.yaml`
+for the containerized app to avoid overriding the internal-network settings.
 
 ## Accuracy, security, and performance
 

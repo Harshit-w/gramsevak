@@ -24,6 +24,28 @@ class GeneralCacheWaitTimeout(RuntimeError):
     pass
 
 
+def _cache_enabled():
+    enabled = os.getenv("GENERAL_CACHE_ENABLED", os.getenv("CACHE_ENABLED", "true"))
+    return enabled.strip().lower() in {"true", "1", "yes", "on"}
+
+
+def _cache_key(parts):
+    return "gramsevak:general:groq-web:v3:" + hashlib.sha256(
+        json.dumps(parts, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()
+
+
+def _cache_ttl():
+    try:
+        return max(1, min(3600, int(os.getenv("GENERAL_CACHE_TTL_SECONDS", "300"))))
+    except ValueError:
+        return 300
+
+
+def _redis_url():
+    return os.getenv("GENERAL_REDIS_URL", "").strip() or os.getenv("REDIS_URL", "").strip()
+
+
 @lru_cache(maxsize=4)
 def _redis_client(url):
     # Optional dependency: the website must still start without Redis installed.
@@ -34,20 +56,13 @@ def _redis_client(url):
 
 
 def cached_general_reply(parts, compute):
-    enabled = os.getenv("GENERAL_CACHE_ENABLED", os.getenv("CACHE_ENABLED", "true"))
-    if enabled.strip().lower() not in {"true", "1", "yes", "on"}:
+    if not _cache_enabled():
         local_cache.clear()
         return compute()
-    key = "gramsevak:general:groq-web:v2:" + hashlib.sha256(
-        json.dumps(parts, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
-    ).hexdigest()
-    try:
-        ttl = max(1, min(3600, int(os.getenv("GENERAL_CACHE_TTL_SECONDS", "300"))))
-    except ValueError:
-        ttl = 300
+    key, ttl = _cache_key(parts), _cache_ttl()
 
     def load():
-        url = os.getenv("GENERAL_REDIS_URL", os.getenv("REDIS_URL", "")).strip()
+        url = _redis_url()
         if url:
             try:
                 client = _redis_client(url)
@@ -63,6 +78,43 @@ def cached_general_reply(parts, compute):
         local_cache.invalidate(key)
         value = local_cache.get_or_compute(key, load, ttl=ttl, cache_if=_cacheable)
     return value
+
+
+def read_cached_general_reply(parts):
+    """Read a completed reply before streaming; outages become cache misses."""
+    if parts is None or not _cache_enabled() or not _redis_url():
+        return None
+    try:
+        return _read_reply(_redis_client(_redis_url()), _cache_key(parts))
+    except Exception:
+        return None
+
+
+def publish_streamed_general_reply(parts, value):
+    """Publish only a completed stream, without delaying it for another writer.
+
+Streaming misses keep their incremental drafts. They do not wait/coalesce with
+    other in-flight streams; a cache hit skips generation after fresh web retrieval.
+    """
+    if parts is None or not _cache_enabled() or not _redis_url() or not _cacheable(value):
+        return False
+    key, token, ttl = _cache_key(parts), uuid4().hex, _cache_ttl()
+    lock_key = key + ":lock"
+    client, acquired, released = None, False, False
+    try:
+        client = _redis_client(_redis_url())
+        acquired = bool(client.set(lock_key, token, nx=True, ex=_LOCK_SECONDS))
+        if not acquired:
+            return False
+        released = _finish_lease(client, lock_key, token, key=key,
+                                 value={**value, "expires_at": time() + ttl}, ttl=ttl)
+        return released
+    except Exception:
+        # A cache outage must never discard an already generated answer.
+        return False
+    finally:
+        if acquired and not released:
+            _finish_lease(client, lock_key, token)
 
 
 def _fresh_reply(compute, ttl):

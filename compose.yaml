@@ -13,6 +13,12 @@ services:
       target: runtime
     init: true
     restart: unless-stopped
+    depends_on:
+      general-redis:
+        condition: service_healthy
+    networks:
+      - default
+      - cache
     ports:
       - "127.0.0.1:${GRAMSEVAK_PORT:-9000}:9000"
     environment:
@@ -23,9 +29,11 @@ services:
       UPLOADS_DIR: /uploads
       SCHEME_STORE_PATH: /knowledge/schemes.sqlite3
       RATE_LIMIT_DB_PATH: /state/rate_limits.sqlite3
-      # Redis is integrated in the next stage. For now use bounded local cache.
-      GENERAL_REDIS_URL: ""
+      # Service DNS is stable across container recreation; no host port needed.
+      GENERAL_REDIS_URL: redis://general-redis:6379/0
       REDIS_URL: ""
+      GENERAL_CACHE_ENABLED: "${GENERAL_CACHE_ENABLED:-true}"
+      GENERAL_CACHE_TTL_SECONDS: "${GENERAL_CACHE_TTL_SECONDS:-300}"
     secrets:
       # Existing dotenv loaders read this read-only file. Credentials are never
       # build arguments, image layers or interpolated Compose environment values.
@@ -69,6 +77,32 @@ services:
       timeout: 5s
       retries: 3
 
+  general-redis:
+    image: redis:7.4-alpine@sha256:6ba19c50b56777f5c11c58eff8ddb69d0d5f27ba131cffb63f180ccfd43c66af
+    container_name: gramsevak-general-redis
+    restart: unless-stopped
+    user: redis
+    networks:
+      - cache
+    # Cache only: no RDB/AOF persistence, host ports or authoritative user data.
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "64mb", "--maxmemory-policy", "noeviction"]
+    mem_limit: 128m
+    cpus: 0.5
+    pids_limit: 64
+    read_only: true
+    tmpfs:
+      - /data:rw,noexec,nosuid,size=16m,mode=1777
+      - /tmp:rw,noexec,nosuid,size=16m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 2s
+      retries: 3
+
 secrets:
   runtime_environment:
     file: ./.env
@@ -76,3 +110,7 @@ secrets:
 volumes:
   application_state:
   model_cache:
+
+networks:
+  cache:
+    internal: true

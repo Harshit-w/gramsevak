@@ -11,7 +11,7 @@ import httpx
 
 from app.config import (GENERAL_LLM_TIMEOUT_SECONDS, GENERAL_MAX_COMPLETION_TOKENS,
                         GROQ_API_KEY, GROQ_MODEL)
-from app.core.general_cache import cached_general_reply
+from app.core.general_cache import cached_general_reply, read_cached_general_reply, publish_streamed_general_reply
 from app.core.input_validation import validate_question
 from app.core.web_search import WebVerificationError, safe_source_url, search_web
 
@@ -249,6 +249,14 @@ def _record(metrics, started, outcome):
                 metrics.get("cache_hit", False))
 
 
+def _reply_cache_parts(user_id, auth_version, cache_scope, prompt, contents, language):
+    # Even a one-message chat may contain personal information. Always bind it
+    # to the authenticated account/session and the exact owned conversation.
+    if type(user_id) is not int or user_id <= 0 or type(auth_version) is not int or auth_version < 0:
+        return None
+    return (7, ("private-chat", user_id, auth_version, cache_scope), GROQ_MODEL, prompt, contents, language)
+
+
 def generate_general_reply(messages, language="auto", *, user_id=None, auth_version=None, cache_scope=None, metrics=None):
     metrics = metrics if metrics is not None else {}
     metrics.update(search_seconds=0.0, llm_seconds=0.0, cache_hit=False)
@@ -269,11 +277,11 @@ def generate_general_reply(messages, language="auto", *, user_id=None, auth_vers
             finally:
                 metrics["llm_seconds"] = round(monotonic() - llm_start, 4)
 
-        if type(user_id) is int and type(auth_version) is int:
-            scope = ("shared-question",) if len(messages) == 1 else ("private-chat", user_id, auth_version, cache_scope)
+        parts = _reply_cache_parts(user_id, auth_version, cache_scope, prompt, contents, language)
+        if parts is not None:
             metrics["cache_hit"] = True
             # Fresh evidence is part of the key; direct-answer caches cannot be used.
-            result = cached_general_reply((6, scope, GROQ_MODEL, prompt, contents, language), compute)
+            result = cached_general_reply(parts, compute)
         else:
             result = compute()
         outcome = "ok"
@@ -288,7 +296,7 @@ def generate_general_reply(messages, language="auto", *, user_id=None, auth_vers
         _record(metrics, started, outcome)
 
 
-def stream_general_reply(messages, language="auto"):
+def stream_general_reply(messages, language="auto", *, user_id=None, auth_version=None, cache_scope=None):
     metrics = {"search_seconds": 0.0, "llm_seconds": 0.0, "cache_hit": False}
     started, outcome = monotonic(), "failed"
     try:
@@ -298,14 +306,24 @@ def stream_general_reply(messages, language="auto"):
             sources, contents, prompt = _prepare(messages, language)
         finally:
             metrics["search_seconds"] = round(monotonic() - search_start, 4)
-        yield {"type": "status", "message": "Writing from retrieved evidence…"}
-        llm_start, content = monotonic(), ""
-        try:
-            for content in _stream_content(contents, prompt, GROQ_MODEL):
-                yield {"type": "draft", "content": content}
-        finally:
-            metrics["llm_seconds"] = round(monotonic() - llm_start, 4)
-        content = _with_citations(content, sources)
+        parts = _reply_cache_parts(user_id, auth_version, cache_scope, prompt, contents, language)
+        cached = read_cached_general_reply(parts)
+        if cached is not None:
+            metrics["cache_hit"] = True
+            content = cached["content"]
+            yield {"type": "draft", "content": content}
+        else:
+            yield {"type": "status", "message": "Writing from retrieved evidence…"}
+            llm_start, content = monotonic(), ""
+            try:
+                for content in _stream_content(contents, prompt, GROQ_MODEL):
+                    yield {"type": "draft", "content": content}
+            finally:
+                metrics["llm_seconds"] = round(monotonic() - llm_start, 4)
+            content = _with_citations(content, sources)
+            publish_streamed_general_reply(parts, {
+                "content": content, "provider": "groq", "mode": "web", "cacheable": True,
+            })
         outcome = "ok"
     except (GeneralAssistantServiceError, WebVerificationError):
         raise
