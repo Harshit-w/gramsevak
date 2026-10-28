@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GramSevak Admin Portal</title>
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/gramsevak_logo.svg" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/icon?family=Material+Symbols+Outlined"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/style_admin.css?v=2.5" />
+    <link rel="stylesheet" href="/loader.css?v=2.5" />
+  </head>
+  <body>
+    <!-- GLOBAL INITIALIZATION LOADER -->
+    <div id="globalLoader">
+      <div class="loader-stage">
+        <div class="loader-ambient-glow"></div>
+        <div class="loader-blur-ring"></div>
+        <div class="loader-blur-ring-inner"></div>
+        <div class="loader-logo-wrapper">
+          <img src="/assets/gramsevak_logo.svg" alt="Loading" class="loader-logo-svg" />
+          <img src="/assets/gramsevak_logo.svg" alt="" aria-hidden="true" class="loader-logo-ghost" />
+        </div>
+      </div>
+      <div class="loader-caption">
+        <span class="loader-title">GramSevak Admin</span>
+        <span class="loader-subtitle">Uttarakhand Horticulture</span>
+      </div>
+    </div>
+
+    <!-- ADMIN AUTH VIEW (FROSTED CARD) -->
+    <div id="adminLoginContainer" class="admin-login-wrapper">
+      <div class="admin-login-card">
+        <div class="login-brand-header">
+          <img src="/assets/gramsevak_logo.svg" alt="GramSevak" class="admin-logo-img" />
+          <h2>Admin Console</h2>
+          <p>Sign in to manage system users & policy data</p>
+        </div>
+
+        <form id="adminLoginForm" class="admin-auth-form">
+          <div class="input-group">
+            <label for="adminUsername">Username</label>
+            <div class="input-field">
+              <span class="material-symbols-outlined input-icon">shield_person</span>
+              <input type="text" id="adminUsername" placeholder="Enter admin username" required />
+            </div>
+          </div>
+
+          <div class="input-group">
+            <label for="adminPassword">Password</label>
+            <div class="input-field">
+              <span class="material-symbols-outlined input-icon">lock</span>
+              <input type="password" id="adminPassword" placeholder="Enter password" required />
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block">Authenticate</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- MAIN ADMIN WORKSPACE -->
+    <div id="adminDashboard" class="admin-app-container" hidden>
+      <header class="mobile-nav-bar">
+        <button type="button" class="btn-icon" data-nav-toggle aria-controls="adminNavigation" aria-expanded="false" aria-label="Open navigation">
+          <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+        </button>
+        <span>GramSevak Admin</span>
+      </header>
+      <!-- SIDEBAR -->
+      <aside id="adminNavigation" class="admin-sidebar" data-responsive-nav tabindex="-1" aria-label="Admin navigation">
+        <button type="button" class="btn-icon mobile-nav-close" data-nav-close aria-label="Close navigation">
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        </button>
+        <div class="sidebar-top">
+          <div class="sidebar-brand">
+            <img src="/assets/gramsevak_logo.svg" alt="GramSevak" class="sidebar-logo" />
+            <div class="brand-text">
+              <span class="brand-title">GramSevak</span>
+              <span class="brand-badge">Admin Panel</span>
+            </div>
+          </div>
+
+          <nav class="sidebar-nav">
+            <button class="nav-item is-active" data-tab="users">
+              <span class="material-symbols-outlined">group</span>
+              <span>User Directory</span>
+            </button>
+            <button class="nav-item" data-tab="library">
+              <span class="material-symbols-outlined">menu_book</span>
+              <span>Policy Library</span>
+            </button>
+            <button class="nav-item" data-tab="audit">
+              <span class="material-symbols-outlined">history</span>
+              <span>Audit Log</span>
+            </button>
+            <button class="nav-item" data-tab="settings">
+              <span class="material-symbols-outlined">tune</span>
+              <span>System Health</span>
+            </button>
+          </nav>
+        </div>
+
+        <!-- FOOTER USER TAG -->
+        <div class="sidebar-footer">
+          <div class="admin-user-tag">
+            <span class="material-symbols-outlined user-avatar-icon">account_circle</span>
+            <div class="user-meta">
+              <span id="adminUsernameDisplay" class="admin-user-name">Admin</span>
+              <span class="admin-user-role">Administrator</span>
+            </div>
+          </div>
+          <button id="adminLogoutBtn" class="btn-icon" title="Log Out">
+            <span class="material-symbols-outlined">logout</span>
+          </button>
+        </div>
+      </aside>
+      <button type="button" class="nav-backdrop" data-nav-backdrop hidden tabindex="-1" aria-label="Close navigation"></button>
+
+      <!-- MAIN CONTENT VIEWPORT -->
+      <main class="admin-viewport">
+        <!-- TAB 1: USERS -->
+        <section id="usersTab" class="admin-tab is-active">
+          <div class="viewport-header">
+            <div>
+              <h2>User Management</h2>
+              <p>Configure role permissions and monitor citizen accounts</p>
+            </div>
+            <button id="newUserBtn" class="btn btn-primary">
+              <span class="material-symbols-outlined">person_add</span>
+              Add User
+            </button>
+          </div>
+
+          <div id="usersList" class="users-grid">
+            <p class="loading-state">Loading user records...</p>
+          </div>
+        </section>
+
+        <!-- TAB 2: POLICY LIBRARY -->
+        <section id="libraryTab" class="admin-tab">
+          <div class="viewport-header">
+            <div>
+              <h2>Policy & Gazette Library</h2>
+              <p>Official public records indexed for citizen assistant RAG</p>
+            </div>
+            <button id="uploadNewDataBtn" class="btn btn-primary hidden" type="button">
+              <span class="material-symbols-outlined">upload_file</span>
+              Upload New Data
+            </button>
+          </div>
+
+          <div class="upload-dropzone library-upload-panel" id="uploadArea">
+            <span class="material-symbols-outlined dropzone-icon">cloud_upload</span>
+            <h3>Upload official policy document</h3>
+            <p>Publish a PDF, DOC, or DOCX to the Policy & Gazette Library</p>
+            <form id="uploadDocForm" class="library-upload-form">
+              <div class="library-upload-fields">
+                <div class="input-group">
+                  <label for="docTitle">Document Title</label>
+                  <div class="input-field">
+                    <input type="text" id="docTitle" placeholder="e.g., Apple Subsidy Scheme 2026" required />
+                  </div>
+                </div>
+                <div class="input-group">
+                  <label for="docCategory">Category</label>
+                  <div class="input-field">
+                    <select id="docCategory" required>
+                      <option value="">Select Category</option>
+                      <option value="Agriculture">Agriculture</option>
+                      <option value="Horticulture">Horticulture</option>
+                      <option value="Subsidies">Subsidies</option>
+                      <option value="Gazettes">Gazettes</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="input-group library-upload-description">
+                  <label for="docDescription">Brief Summary</label>
+                  <div class="input-field">
+                    <textarea id="docDescription" rows="2" placeholder="Summary of eligibility or guidelines..."></textarea>
+                  </div>
+                </div>
+                <div class="input-group">
+                  <label for="docFile">Source File</label>
+                  <input type="file" id="docFile" accept=".pdf,.docx,.txt,.md,.csv,.json" required />
+                </div>
+              </div>
+              <div class="library-upload-actions">
+                <span class="upload-help">Upload an official PDF, DOC, or DOCX file.</span>
+                <button id="cancelNewDataBtn" type="button" class="btn btn-secondary hidden">
+                  Cancel
+                </button>
+                <button type="submit" class="btn btn-primary">
+                  <span class="material-symbols-outlined">upload_file</span>
+                  Publish to Library
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div id="libraryList" class="library-grid">
+            <p class="loading-state">Loading documents...</p>
+          </div>
+        </section>
+
+        <!-- TAB 3: SYSTEM SETTINGS & TELEMETRY -->
+        <section id="auditTab" class="admin-tab">
+          <div class="viewport-header">
+            <div><h2>Administrator Audit Log</h2><p>Latest 20 account and document changes. Older changes are automatically deleted.</p></div>
+            <button type="button" id="refreshAuditBtn" class="btn btn-secondary">Refresh</button>
+          </div>
+          <div id="auditLogList" class="users-grid" aria-live="polite"></div>
+        </section>
+        <section id="settingsTab" class="admin-tab">
+          <div class="viewport-header">
+            <div>
+              <h2>System Environment & Telemetry</h2>
+              <p>Real-time service health, server uptime, and storage utilization</p>
+            </div>
+            <button id="refreshSystemHealthBtn" class="btn btn-secondary">
+              <span class="material-symbols-outlined">refresh</span>
+              Refresh Metrics
+            </button>
+          </div>
+
+          <div class="settings-grid">
+            <div class="admin-card">
+              <h3>System Overview</h3>
+              <div class="info-row">
+                <span class="label">Kernel Platform</span>
+                <span class="val">GramSevak Engine v1.0</span>
+              </div>
+              <div class="info-row">
+                <span class="label">Server Uptime</span>
+                <span id="uptimeMetric" class="val">Calculating...</span>
+              </div>
+              <div class="info-row">
+                <span class="label">Database Connection</span>
+                <span id="dbStatus" class="status-pill active">Connected</span>
+              </div>
+              <div class="info-row">
+                <span class="label">Disk Usage (Uploads)</span>
+                <span id="storageMetric" class="val">0.0 MB</span>
+              </div>
+              <div class="info-row">
+                <span class="label">Total Registered Citizens</span>
+                <span id="userCountMetric" class="val">0</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- MODALS -->
+    <!-- NEW USER MODAL -->
+    <div id="newUserModal" class="modal" hidden>
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3>Create New User</h3>
+          <button class="btn-icon" data-close-modal="newUserModal">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+        <form id="newUserForm" class="modal-form">
+          <div class="input-group">
+            <label for="newUsername">Username</label>
+            <div class="input-field">
+              <input type="text" id="newUsername" placeholder="username" required />
+            </div>
+          </div>
+          <div class="input-group">
+            <label for="newUserEmail">Email Address</label>
+            <div class="input-field">
+              <input type="email" id="newUserEmail" placeholder="user@domain.gov" />
+            </div>
+          </div>
+          <div class="input-group">
+            <label for="newUserPassword">Initial Password</label>
+            <div class="input-field">
+              <input type="password" id="newUserPassword" placeholder="At least 12 characters" minlength="12" maxlength="1024" required />
+            </div>
+          </div>
+          <label class="checkbox-row">
+            <input type="checkbox" id="isAdminCheck" />
+            <span>Grant administrative permissions</span>
+          </label>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-secondary" data-close-modal="newUserModal">Cancel</button>
+            <button type="submit" class="btn btn-primary">Create Account</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- EDIT USER MODAL -->
+    <div id="editUserModal" class="modal" hidden>
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3>Edit User Details</h3>
+          <button class="btn-icon" data-close-modal="editUserModal">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+        <form id="editUserForm" class="modal-form">
+          <input type="hidden" id="editUserId" />
+          <div class="input-group">
+            <label for="editUsername">Username</label>
+            <div class="input-field">
+              <input type="text" id="editUsername" placeholder="username" required />
+            </div>
+          </div>
+          <div class="input-group">
+            <label for="editUserEmail">Email Address</label>
+            <div class="input-field">
+              <input type="email" id="editUserEmail" placeholder="user@domain.gov (leave blank if none)" />
+            </div>
+          </div>
+          <div class="input-group">
+            <label for="editUserPassword">New Password (leave blank to keep current)</label>
+            <div class="input-field">
+              <input type="password" id="editUserPassword" placeholder="At least 12 characters" minlength="12" maxlength="1024" />
+            </div>
+          </div>
+          <label class="checkbox-row">
+            <input type="checkbox" id="editIsAdminCheck" />
+            <span>Grant administrative permissions</span>
+          </label>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-secondary" data-close-modal="editUserModal">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- USER ACTIVITY MODAL -->
+    <div id="userActivityModal" class="modal" hidden>
+      <div class="modal-card modal-large">
+        <div class="modal-header">
+          <div>
+            <h3 id="activityModalTitle">User Activity Log</h3>
+            <p id="activityModalSubtitle" style="font-size: 0.82rem; color: var(--text-muted); margin-top: 2px;"></p>
+          </div>
+          <button class="btn-icon" data-close-modal="userActivityModal">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+        <div id="activityModalBody" class="activity-log-viewport">
+          <p class="loading-state">Loading query logs...</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="toast"></div>
+
+    <script src="/assets/captcha.js"></script>
+    <script src="/script_admin.js?v=2.5"></script>
+    <script src="/assets/responsive-nav.js"></script>
+  </body>
+</html>

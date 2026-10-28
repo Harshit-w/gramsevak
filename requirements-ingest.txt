@@ -1,0 +1,4 @@
+# Offline tooling only. Never install this in the public server/production image.
+# Chroma currently has unresolved advisories: use only trusted operator data.
+-r requirements.txt
+chromadb>=1.5,<2.0

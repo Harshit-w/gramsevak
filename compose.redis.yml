@@ -1,0 +1,24 @@
+services:
+  general-redis:
+    image: redis:7.4-alpine
+    container_name: gramsevak-general-redis
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:6379:6379"
+    mem_limit: 128m
+    command:
+      - redis-server
+      - --save
+      - ""
+      - --appendonly
+      - "no"
+      - --maxmemory
+      - 64mb
+      - --maxmemory-policy
+      - noeviction
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 2s
+      retries: 3
+

@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GramSevak | Agricultural Intelligence</title>
+  <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/gramsevak_logo.svg">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+  <link rel="stylesheet" href="style_user.css">
+  <link rel="stylesheet" href="/style_general.css">
+  <link rel="stylesheet" href="loader.css">
+</head>
+<body>
+  <!-- GLOBAL INITIALIZATION LOADER -->
+  <div id="globalLoader">
+    <script src="/assets/loader-init.js"></script>
+    <div class="loader-stage">
+      <div class="loader-ambient-glow"></div>
+      <div class="loader-blur-ring"></div>
+      <div class="loader-blur-ring-inner"></div>
+      
+      <div class="loader-logo-wrapper">
+        <img src="/assets/gramsevak_logo.svg" alt="Loading" class="loader-logo-svg" />
+        <img src="/assets/gramsevak_logo.svg" alt="" aria-hidden="true" class="loader-logo-ghost" />
+      </div>
+    </div>
+
+    <div class="loader-caption">
+      <span class="loader-title">GramSevak</span>
+      <span class="loader-subtitle">Government of Uttarakhand</span>
+    </div>
+  </div>
+
+  <!-- AUTH PORTAL -->
+  <div id="authContainer" class="auth-wrapper">
+    <div class="auth-card">
+      
+      <!-- LEFT PANEL: Agricultural Showcase Carousel -->
+      <div class="auth-visual-panel">
+        <!-- 1. Background Image Carousel Slides (No text inside) -->
+        <div class="carousel-slide active" style="background-image: url('https://images.unsplash.com/photo-1500937386664-56d1dfef3854?auto=format&fit=crop&w=1200&q=80');">
+          <div class="slide-overlay"></div>
+        </div>
+        <div class="carousel-slide" style="background-image: url('https://images.unsplash.com/photo-1625246333195-78d9c38ad449?auto=format&fit=crop&w=1200&q=80');">
+          <div class="slide-overlay"></div>
+        </div>
+        <div class="carousel-slide" style="background-image: url('https://images.unsplash.com/photo-1589923188900-85dae523342b?auto=format&fit=crop&w=1200&q=80');">
+          <div class="slide-overlay"></div>
+        </div>
+
+        <!-- Top Branding in Auth Panel -->
+        <div class="visual-header">
+          <div class="brand-logo">
+            <img src="/assets/gramsevak_logo.svg" alt="GramSevak Logo" class="brand-logo-img" />
+            <span class="brand-name">GramSevak</span>
+          </div>
+        </div>
+
+        <!-- 3. Pinned Bottom Content (Captions + Dots) -->
+        <div class="visual-bottom">
+          <div class="caption-container">
+            <div class="caption-slide active">
+              <h3>Empowering Himalayan Agriculture</h3>
+              <p>Direct subsidies, horticulture development, and farmer welfare schemes.</p>
+            </div>
+            <div class="caption-slide">
+              <h3>Smarter Scheme Intelligence</h3>
+              <p>Instant clarity on eligibility, provisions, and documentation.</p>
+            </div>
+            <div class="caption-slide">
+              <h3>Hassle-Free Verification</h3>
+              <p>Upload personal documents and verify support eligibility in seconds.</p>
+            </div>
+          </div>
+        </div>
+
+          <!-- Carousel Indicators (Pinned inside visual-bottom) -->
+          <div class="carousel-indicators">
+            <span class="dot active" data-slide="0"></span>
+            <span class="dot" data-slide="1"></span>
+            <span class="dot" data-slide="2"></span>
+          </div>
+        </div>
+
+      <!-- RIGHT PANEL: Animated Forms -->
+      <div class="auth-form-panel">
+        
+        <!-- Top Switcher Toggle -->
+        <div class="form-toggle-bar">
+          <button type="button" id="tabLoginBtn" class="toggle-tab active">Log In</button>
+          <button type="button" id="tabRegisterBtn" class="toggle-tab">Register Now</button>
+        </div>
+
+        <div class="forms-viewport">
+          
+          <!-- LOGIN FORM -->
+          <form id="loginFormElement" class="auth-form form-active">
+            <div class="form-heading">
+              <h2>Welcome Back</h2>
+              <p>Enter your details to access your scheme portal.</p>
+            </div>
+
+            <div class="input-group">
+              <label for="loginUsername">Username</label>
+              <div class="input-field">
+                <span class="material-symbols-outlined input-icon">person</span>
+                <input type="text" id="loginUsername" placeholder="Enter your username" required autocomplete="username" />
+              </div>
+            </div>
+
+            <div class="input-group">
+              <label for="loginPassword">Password</label>
+              <div class="input-field">
+                <span class="material-symbols-outlined input-icon">lock</span>
+                <input type="password" id="loginPassword" placeholder="" required autocomplete="current-password" />
+                <button type="button" class="password-peek" data-peek="loginPassword">
+                  <span class="material-symbols-outlined">visibility</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="form-row flex-between">
+              <label class="remember-box">
+                <input type="checkbox" id="rememberMe" checked />
+                <span>Remember me</span>
+              </label>
+              <a href="#" id="forgotPasswordLink" class="forgot-link">Forgot Password?</a>
+            </div>
+
+            <button type="submit" id="loginSubmitBtn" class="btn-submit">
+              <span>Log In</span>
+              <span class="material-symbols-outlined btn-arrow">arrow_forward</span>
+            </button>
+
+            <p class="switch-helper">
+              Don't have an account? 
+              <a href="#" data-auth-view="register">Register Now</a>
+            </p>
+          </form>
+
+          <!-- REGISTRATION FORM -->
+          <form id="signupFormElement" class="auth-form form-hidden">
+            <div class="form-heading">
+              <h2>Create Account</h2>
+              <p>Join GramSevak to query and track your agricultural subsidies.</p>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="input-group">
+                <label for="regUsername">Username</label>
+                <div class="input-field">
+                  <span class="material-symbols-outlined input-icon">alternate_email</span>
+                  <input type="text" id="regUsername" placeholder="Unique username" required autocomplete="off" />
+                </div>
+                <div id="usernameCheckResult" class="username-feedback"></div>
+              </div>
+
+              <div class="input-group">
+                <label for="regFullName">Full Name</label>
+                <div class="input-field">
+                  <span class="material-symbols-outlined input-icon">badge</span>
+                  <input type="text" id="regFullName" placeholder="e.g. Ramesh Singh" required />
+                </div>
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="input-group">
+                <label for="regEmail">Email Address</label>
+                <div class="input-field">
+                  <span class="material-symbols-outlined input-icon">mail</span>
+                  <input type="email" id="regEmail" placeholder="name@example.com" required />
+                </div>
+              </div>
+
+              <div class="input-group">
+                <label for="regPhone">Phone Number</label>
+                <div class="input-field">
+                  <span class="material-symbols-outlined input-icon">call</span>
+                  <input type="tel" id="regPhone" placeholder="+91 98765 43210" pattern="[0-9]{10}" required />
+                </div>
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="input-group">
+                <label for="regPassword">Password</label>
+                <div class="input-field">
+                  <span class="material-symbols-outlined input-icon">lock</span>
+                  <input type="password" id="regPassword" placeholder="At least 12 characters" required minlength="12" maxlength="1024" />
+                  <button type="button" class="password-peek" data-peek="regPassword">
+                    <span class="material-symbols-outlined">visibility</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="input-group">
+                <label for="regRetypePassword">Retype Password</label>
+                <div class="input-field">
+                  <span class="material-symbols-outlined input-icon">lock_reset</span>
+                  <input type="password" id="regRetypePassword" placeholder="Confirm password" required />
+                  <button type="button" class="password-peek" data-peek="regRetypePassword">
+                    <span class="material-symbols-outlined">visibility</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" id="registerSubmitBtn" class="btn-submit">
+              <span>Create Account</span>
+              <span class="material-symbols-outlined btn-arrow">how_to_reg</span>
+            </button>
+
+            <p class="switch-helper">
+              Already registered? 
+              <a href="#" data-auth-view="login">Log In here</a>
+            </p>
+          </form>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- APPLICATION SHELL -->
+  <div id="appContainer">
+    <header class="mobile-nav-bar">
+      <button type="button" class="icon-btn" data-nav-toggle aria-controls="appNavigation" aria-expanded="false" aria-label="Open navigation">
+        <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+      </button>
+      <span class="sidebar-app-name">GramSevak</span>
+    </header>
+    <!-- Sidebar Navigation -->
+    <aside id="appNavigation" class="app-sidebar" data-responsive-nav tabindex="-1" aria-label="Main navigation">
+      <button type="button" class="mobile-nav-close icon-btn" data-nav-close aria-label="Close navigation">
+        <span class="material-symbols-outlined" aria-hidden="true">close</span>
+      </button>
+      <div>
+        <div class="sidebar-header">
+          <img src="/assets/gramsevak_logo.svg" alt="GramSevak Logo" class="sidebar-logo-img" />
+          <div class="sidebar-title-group">
+            <span class="sidebar-app-name">GramSevak</span>
+            <span class="sidebar-app-sub">Uttarakhand Horticulture</span>
+          </div>
+        </div>
+
+        <nav class="nav-group">
+          <button type="button" class="nav-button is-active" data-tab="assistant">
+            <span class="material-symbols-outlined">chat</span> Schemes Assistant
+          </button>
+          <button type="button" class="nav-button" data-tab="personal">
+            <span class="material-symbols-outlined">description</span> Personal Doc Assistant
+          </button>
+          <button type="button" class="nav-button" data-tab="general">
+            <span class="material-symbols-outlined">forum</span> Web Based Assistant
+          </button>
+          <button type="button" class="nav-button" data-tab="library">
+            <span class="material-symbols-outlined">local_library</span> Policy Library
+          </button>
+          <button type="button" class="nav-button" data-tab="saved">
+            <span class="material-symbols-outlined">folder</span> Saved Uploads
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="user-tag">
+          <span id="usernameDisplay">User</span>
+          <span style="font-size: 0.75rem; color: var(--text-muted);">Standard Access</span>
+        </div>
+        <button type="button" id="logoutBtn" class="logout-btn" title="Log Out">
+          <span class="material-symbols-outlined">logout</span>
+        </button>
+      </div>
+    </aside>
+    <button type="button" class="nav-backdrop" data-nav-backdrop hidden tabindex="-1" aria-label="Close navigation"></button>
+
+    <!-- Content Workspace -->
+    <main class="app-main">
+      
+      <!-- TAB: ASSISTANT -->
+      <section id="assistantTab" class="tab-section is-active">
+        <div class="chat-layout is-empty" id="chatLayout">
+          
+          <!-- Pinned Top Header (Never shifts or overlaps) -->
+          <header class="chat-header">
+            <div class="header-titles">
+              <h2>GramSevak Assistant</h2>
+              <p>Search and inquire about government schemes, eligibility, and provisions</p>
+            </div>
+            <div class="header-actions">
+              <button type="button" id="languageToggle" class="btn-pill">🇬🇧 English</button>
+              <button type="button" id="clearChatBtn" class="btn-pill">Clear Chat</button>
+            </div>
+          </header>
+
+          <!-- Middle Stage: When empty, centers hero + search input together -->
+          <div class="assistant-stage" id="assistantStage">
+            
+            <!-- Centered assistant greeting -->
+            <div class="hero-center-box" id="heroCenterBox">
+              <img src="/assets/gramsevak_logo.svg" alt="GramSevak Logo" class="hero-logo" />
+              <h1>How can I assist you today?</h1>
+              <p>Inquire about Uttarakhand horticulture schemes, subsidies, or application guidelines.</p>
+            </div>
+
+            <!-- Messages Stream (Hidden when empty) -->
+            <div id="chatBox" class="chat-box"></div>
+
+            <!-- Input Dock -->
+            <div class="input-wrapper" id="inputWrapper">
+              <div class="input-canvas">
+                <textarea id="queryInput" rows="1" placeholder="Ask about grants, eligibility, procedures..."></textarea>
+                <div class="input-toolbar">
+                  <div class="tool-buttons">
+                    <button type="button" id="voiceBtn" class="icon-btn" title="Voice input (up to 20 seconds)" aria-label="Voice input (up to 20 seconds)" aria-pressed="false">
+                      <span class="material-symbols-outlined" aria-hidden="true">mic</span>
+                    </button>
+                  </div>
+                  <button type="button" id="sendBtn" class="send-btn">
+                    <span>Send</span>
+                    <span class="material-symbols-outlined" style="font-size: 18px;">arrow_upward</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+      </section>
+
+      <!-- TAB: PERSONAL DOCS -->
+      <section id="personalTab" class="tab-section">
+        <div class="personal-doc-workspace">
+          <!-- Doc Sidebar -->
+          <div class="personal-doc-sidebar">
+            <button type="button" id="newPersonalChatButton" class="btn-pill" style="width: 100%;">+ New Chat Session</button>
+            <input type="file" id="personalDocumentUpload" class="hidden" accept=".pdf,.doc,.docx,.txt,.md,.csv,.json" multiple />
+            <button type="button" id="personalDocumentUploadButton" class="btn-pill" style="background: var(--bg-subtle);">Upload Document</button>
+            <div id="personalChatList"></div>
+            <div id="personalDocumentsList" style="border-top: 1px solid var(--border-subtle); padding-top: 10px;"></div>
+          </div>
+
+          <!-- Doc QA Area -->
+          <div class="personal-doc-main">
+            <div id="personalDocumentSelected" class="selected-document empty-state" style="padding-bottom: 1rem; border-bottom: 1px solid var(--border-subtle);">
+              <span class="material-symbols-outlined">Description</span>
+              <p>Select or upload a document to begin inquiry.</p>
+            </div>
+            <div id="personalDocumentChatBox" class="chat-box" style="flex: 1;"></div>
+            <form id="personalDocumentQueryForm" class="input-canvas">
+              <textarea id="personalDocumentQuery" rows="2" placeholder="Ask questions specifically about this document..."></textarea>
+              <div class="input-toolbar">
+                <button type="button" id="personalVoiceBtn" class="icon-btn voice-input-button" title="Voice input (up to 300 seconds)" aria-label="Voice input (up to 300 seconds)" aria-pressed="false">
+                  <span class="material-symbols-outlined" aria-hidden="true">mic</span>
+                </button>
+                <button type="submit" class="send-btn">Ask Document</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: Web Based Assistant -->
+      <section id="generalTab" class="tab-section" aria-label="Web Based Assistant">
+        <div class="general-workspace">
+          <aside class="general-sidebar" aria-label="Your Web Based Assistant chats">
+            <button type="button" id="generalNewChat" class="general-new-chat">
+              <span class="material-symbols-outlined" aria-hidden="true">add</span> New chat
+            </button>
+            <div class="general-sidebar-heading">Your chats</div>
+            <p id="generalListStatus" class="general-list-status" role="status"></p>
+            <button type="button" id="generalRetryChats" class="general-retry" hidden>Retry loading chats</button>
+            <div id="generalChatList" class="general-chat-list"></div>
+          </aside>
+          <div class="general-main">
+            <header class="general-header">
+              <div>
+                <p class="general-eyebrow">Web Based Assistant</p>
+                <h2 id="generalChatTitle">New conversation</h2>
+                <p class="general-header-description">Ask questions, explore ideas, or get help with everyday tasks.</p>
+              </div>
+            </header>
+            <div id="generalMessages" class="general-messages" role="log" aria-label="Conversation" aria-live="polite" aria-relevant="additions"></div>
+            <div id="generalStatus" class="general-status" role="status" aria-live="polite" hidden></div>
+            <form id="generalForm" class="general-composer">
+              <label for="generalInput" class="general-input-label">Message Web Based Assistant</label>
+              <textarea id="generalInput" rows="2" maxlength="8000" placeholder="Ask anything in English or Hindi..." required></textarea>
+              <div class="general-composer-footer">
+                <button type="button" id="generalVoiceBtn" class="icon-btn voice-input-button" title="Voice input (up to 300 seconds)" aria-label="Voice input (up to 300 seconds)" aria-pressed="false">
+                  <span class="material-symbols-outlined" aria-hidden="true">mic</span>
+                </button>
+                <span>Enter to send · Shift + Enter for a new line</span>
+                <button type="submit" id="generalSend" class="general-send">
+                  Send <span class="material-symbols-outlined" aria-hidden="true">arrow_upward</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: LIBRARY -->
+      <section id="libraryTab" class="tab-section document-library-tab">
+        <div style="max-width: 1000px; margin: 0 auto;">
+          <h2>Horticulture & Agriculture Library</h2>
+          <div style="margin: 1.5rem 0; position: relative;">
+            <span class="material-symbols-outlined" style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 20px; pointer-events: none;">search</span>
+            <input type="text" id="librarySearch" placeholder="Search official schemes, orders, gazettes..." style="width: 100%; padding: 0.85rem 1rem 0.85rem 2.85rem; border-radius: var(--radius-md); border: 1.5px solid var(--border-subtle); outline: none; background: var(--bg-card); transition: border-color 0.2s;" />
+          </div>
+          <div id="libraryDocumentsList" class="document-grid"></div>
+        </div>
+      </section>
+
+      <!-- TAB: SAVED UPLOADS -->
+      <section id="savedTab" class="tab-section document-library-tab">
+        <div style="max-width: 1000px; margin: 0 auto;">
+          <h2>Saved Documents</h2>
+          <input type="file" id="userFileUpload" class="hidden" accept=".pdf,.docx,.txt,.md,.csv,.json,.png,.jpg,.jpeg" multiple />
+          <button type="button" id="uploadArchiveButton" class="btn-pill" style="margin: 1rem 0;">Upload Archive</button>
+          <div id="savedDocumentsList" class="document-grid"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast" class="toast"></div>
+
+  <script src="/assets/captcha.js"></script>
+  <script src="/assets/scheme-answer.js"></script>
+  <script src="/assets/voice-input.js"></script>
+  <script src="script_user.js"></script>
+  <script src="/script_general.js"></script>
+  <script src="/assets/responsive-nav.js"></script>
+</body>
+</html>

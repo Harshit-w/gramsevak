@@ -1,0 +1,3 @@
+-r requirements.txt
+-r requirements-audit.txt
+playwright==1.64.0

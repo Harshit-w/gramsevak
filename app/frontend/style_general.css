@@ -1,0 +1,277 @@
+/* Web Based Assistant is independent of the existing assistant workspaces. */
+#generalTab .general-workspace {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  color: var(--text-main, #0f172a);
+  background: var(--bg-main, #f8fafc);
+}
+
+#generalTab .general-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  width: 270px;
+  flex-shrink: 0;
+  padding: 1.25rem 1rem;
+  border-right: 1px solid var(--border-subtle, #e2e8f0);
+  background: #fff;
+  min-height: 0;
+}
+
+#generalTab button, #generalTab textarea { font: inherit; }
+#generalTab button { cursor: pointer; }
+#generalTab button:disabled { opacity: 0.55; cursor: wait; }
+#generalTab button:focus-visible, #generalTab textarea:focus-visible {
+  outline: 2px solid var(--primary, #15803d);
+  outline-offset: 3px;
+}
+#generalTab [hidden] { display: none !important; }
+
+#generalTab .general-new-chat, #generalTab .general-send {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.4rem;
+  border: 0;
+  border-radius: 10px;
+  padding: 0.65rem 0.9rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  background: var(--primary, #15803d);
+  color: #fff;
+}
+#generalTab .general-new-chat:hover:not(:disabled), #generalTab .general-send:hover:not(:disabled) {
+  background: var(--primary-hover, #166534);
+}
+#generalTab .general-new-chat .material-symbols-outlined,
+#generalTab .general-send .material-symbols-outlined { font-size: 19px; }
+
+#generalTab .general-sidebar-heading {
+  margin: 0.5rem 0.3rem 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted, #64748b);
+}
+#generalTab .general-list-status {
+  margin: 0 0.3rem;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--text-muted, #64748b);
+}
+#generalTab .general-list-status:empty { display: none; }
+#generalTab .general-retry {
+  align-self: flex-start;
+  padding: 0.3rem;
+  border: 0;
+  background: transparent;
+  font-size: 0.8rem;
+  color: var(--primary, #15803d);
+  text-decoration: underline;
+}
+#generalTab .general-chat-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+#generalTab .general-chat-row {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.35rem;
+  border: 1px solid var(--border-subtle, #e2e8f0);
+  border-radius: 10px;
+  background: var(--bg-card, #fff);
+}
+#generalTab .general-chat-row.is-selected {
+  border-color: var(--primary, #15803d);
+  background: var(--primary-subtle, #f0fdf4);
+}
+#generalTab .general-chat-select {
+  min-width: 0;
+  flex: 1;
+  padding: 0.45rem 0.2rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+#generalTab .general-chat-name {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+#generalTab .general-chat-date {
+  display: block;
+  margin-top: 0.2rem;
+  color: var(--text-muted, #64748b);
+  font-size: 0.69rem;
+}
+#generalTab .general-chat-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 27px;
+  height: 30px;
+  border: 0;
+  border-radius: 6px;
+  color: var(--text-muted, #64748b);
+  background: transparent;
+}
+#generalTab .general-chat-action .material-symbols-outlined { font-size: 17px; }
+#generalTab .general-chat-action:hover:not(:disabled) { background: #e2e8f0; color: #0f172a; }
+#generalTab .general-chat-action.is-pinned { color: var(--primary, #15803d); }
+#generalTab .general-chat-action[data-general-action="delete"]:hover:not(:disabled) { color: #b91c1c; background: #fee2e2; }
+
+#generalTab .general-main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  max-width: 1050px;
+  padding: 1.5rem 2rem 1rem;
+  margin: 0 auto;
+}
+#generalTab .general-header {
+  flex-shrink: 0;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border-subtle, #e2e8f0);
+}
+#generalTab .general-eyebrow {
+  margin: 0 0 0.35rem;
+  color: var(--primary, #15803d);
+  font-weight: 700;
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+#generalTab .general-header h2 { font-size: 1.2rem; line-height: 1.4; overflow-wrap: anywhere; }
+#generalTab .general-header-description { margin-top: 0.3rem; font-size: 0.82rem; line-height: 1.5; color: var(--text-muted, #64748b); }
+#generalTab .general-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 1.4rem 0.2rem;
+  scroll-behavior: smooth;
+}
+#generalTab .general-welcome {
+  margin: auto;
+  max-width: 440px;
+  padding: 2rem 0.5rem;
+  text-align: center;
+  color: var(--text-muted, #64748b);
+  line-height: 1.65;
+  font-size: 0.9rem;
+}
+#generalTab .general-welcome .material-symbols-outlined { display: block; font-size: 34px; color: var(--primary, #15803d); margin-bottom: 0.7rem; }
+#generalTab .general-welcome h3 { margin-bottom: 0.5rem; font-size: 1.2rem; color: var(--text-main, #0f172a); }
+#generalTab .general-message {
+  max-width: 95%;
+  padding: 1rem 1.15rem;
+  font-size: 0.92rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+#generalTab .general-message-user {
+  align-self: flex-end;
+  max-width: 82%;
+  border-radius: 1rem 1rem 0.25rem 1rem;
+  background: var(--primary, #15803d);
+  color: #fff;
+  white-space: pre-wrap;
+}
+#generalTab .general-message-assistant {
+  align-self: flex-start;
+  border: 1px solid var(--border-subtle, #e2e8f0);
+  border-left: 3px solid var(--primary, #15803d);
+  border-radius: 0.25rem 1rem 1rem 1rem;
+  background: #fff;
+}
+#generalTab .general-message-label { display: block; margin-bottom: 0.55rem; font-size: 0.72rem; color: var(--primary, #15803d); font-weight: 700; }
+#generalTab .general-markdown > :first-child { margin-top: 0; }
+#generalTab .general-markdown > :last-child { margin-bottom: 0; }
+#generalTab .general-markdown p { margin: 0.65rem 0; }
+#generalTab .general-markdown h3, #generalTab .general-markdown h4,
+#generalTab .general-markdown h5, #generalTab .general-markdown h6 { margin: 1rem 0 0.4rem; line-height: 1.45; font-weight: 700; }
+#generalTab .general-markdown h3 { font-size: 1.1rem; }
+#generalTab .general-markdown h4 { font-size: 1rem; }
+#generalTab .general-markdown h5, #generalTab .general-markdown h6 { font-size: 0.92rem; }
+#generalTab .general-markdown ul, #generalTab .general-markdown ol { margin: 0.65rem 0; padding-left: 1.45rem; }
+#generalTab .general-markdown ul { list-style: disc; }
+#generalTab .general-markdown ol { list-style: decimal; }
+#generalTab .general-markdown li { margin: 0.3rem 0; }
+#generalTab .general-markdown li::marker { color: var(--primary, #15803d); }
+#generalTab .general-markdown a { color: #166534; text-decoration: underline; text-underline-offset: 2px; }
+#generalTab .general-markdown code { font-family: Consolas, monospace; background: #f1f5f9; border-radius: 4px; padding: 0.1rem 0.3rem; font-size: 0.85em; }
+#generalTab .general-markdown pre { max-width: 100%; overflow-x: auto; background: #0f172a; color: #e2e8f0; border-radius: 9px; margin: 0.8rem 0; padding: 0.9rem 1rem; line-height: 1.55; }
+#generalTab .general-markdown pre code { padding: 0; color: inherit; background: transparent; font-size: 0.82rem; white-space: pre; overflow-wrap: normal; }
+#generalTab .general-markdown blockquote { margin: 0.7rem 0; padding-left: 0.8rem; border-left: 3px solid #cbd5e1; color: #475569; }
+#generalTab .general-markdown hr { margin: 1rem 0; border: 0; border-top: 1px solid var(--border-subtle, #e2e8f0); }
+#generalTab .general-table-scroll { max-width: 100%; overflow-x: auto; margin: 0.8rem 0; }
+#generalTab .general-markdown table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+#generalTab .general-markdown th, #generalTab .general-markdown td { border: 1px solid #e2e8f0; padding: 0.45rem 0.65rem; text-align: left; vertical-align: top; }
+#generalTab .general-markdown th { background: #f1f5f9; font-weight: 700; }
+#generalTab .general-loading { color: var(--text-muted, #64748b); font-size: 0.85rem; padding: 0.6rem 0; }
+#generalTab .general-status { flex-shrink: 0; padding: 0.65rem 0.85rem; margin-bottom: 0.6rem; border-radius: 8px; background: #fef2f2; color: #991b1b; font-size: 0.82rem; line-height: 1.5; }
+#generalTab .general-composer { flex-shrink: 0; padding: 0.85rem 1rem; border: 1.5px solid var(--border-subtle, #e2e8f0); border-radius: 14px; background: #fff; }
+#generalTab .general-composer:focus-within { border-color: var(--primary, #15803d); }
+#generalTab .general-input-label { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#generalTab textarea { width: 100%; min-height: 48px; max-height: 160px; resize: vertical; border: 0; outline: 0; background: transparent; color: inherit; line-height: 1.55; font-size: 0.94rem; }
+#generalTab .general-composer-footer { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; margin-top: 0.45rem; }
+#generalTab .general-composer-footer > span { color: var(--text-muted, #64748b); font-size: 0.7rem; }
+
+@media (max-width: 1100px) {
+  #generalTab .general-sidebar { width: 220px; padding: 1rem 0.7rem; }
+  #generalTab .general-main { padding: 1.25rem 1rem 0.8rem; }
+}
+/* Match the compact application shell without changing the desktop workspace. */
+@media (max-width: 1023px) {
+  #generalTab { overflow-y: auto; }
+  #generalTab .general-workspace { flex-direction: column; }
+  #generalTab .general-sidebar { width: 100%; max-height: none; padding: 0.7rem; border-right: 0; border-bottom: 1px solid var(--border-subtle, #e2e8f0); gap: 0.4rem; }
+  #generalTab .general-new-chat { align-self: flex-start; min-height: 44px; padding: 0.55rem 0.75rem; }
+  #generalTab .general-sidebar-heading { margin-top: 0.1rem; }
+  #generalTab .general-chat-list { flex-direction: row; flex: 0 1 auto; max-height: 140px; overflow-x: auto; overflow-y: hidden; min-height: 0; overscroll-behavior-x: contain; }
+  #generalTab .general-chat-row { width: min(280px, calc(100vw - 1.4rem)); flex-shrink: 0; }
+  #generalTab .general-chat-select { min-height: 44px; }
+  #generalTab .general-chat-action { width: 44px; height: 44px; }
+  #generalTab .general-main { width: 100%; padding: 1rem; }
+  #generalTab .general-header { padding-bottom: 0.65rem; }
+  #generalTab .general-message { max-width: 100%; padding: 0.8rem 0.9rem; }
+  #generalTab .general-message-user { max-width: 90%; }
+  #generalTab textarea { font-size: 16px; }
+  #generalTab .general-composer-footer { flex-wrap: wrap; }
+  #generalTab .general-composer-footer > span { flex: 1 1 150px; min-width: 0; overflow-wrap: anywhere; }
+  #generalTab .general-send { min-height: 44px; margin-left: auto; }
+  #generalTab .general-table-scroll, #generalTab .general-markdown pre { overscroll-behavior-x: contain; }
+  #generalTab .general-markdown table { min-width: max-content; }
+}
+@media (max-width: 700px) {
+  #generalTab .general-main { padding: 0.8rem; }
+}
+/* Allow the whole conversation pane to scroll when a landscape screen or
+   mobile keyboard leaves too little height for history, messages and input. */
+@media (max-width: 1023px) and (max-height: 600px) {
+  #generalTab .general-workspace { height: auto; min-height: 100%; }
+  #generalTab .general-main { flex: 1 0 auto; min-height: 360px; }
+  #generalTab .general-messages { flex: 1 0 150px; min-height: 150px; max-height: 240px; }
+}
+.general-stream-draft {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

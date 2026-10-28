@@ -1,0 +1,1133 @@
+/* ====================================
+   GRAMSEVAK ASSISTANT - NEUMORPHISM
+   ==================================== */
+
+/* ROOT VARIABLES - NEUMORPHISM */
+:root {
+  /* Neumorphism Colors */
+  --bg-primary: #e8ecf1;
+  --surface: #ecf0f5;
+  --surface-light: #ffffff;
+  --text-primary: #4a5568;
+  --text-secondary: #8892a6;
+  --text-light: #b0b8c4;
+  --accent-blue: #3b5998;
+  --accent-orange: #f39c12;
+
+  /* Neumorphism Shadows */
+  --shadow-inset:
+    inset 2px 2px 5px rgba(255, 255, 255, 0.7),
+    inset -2px -2px 5px rgba(0, 0, 0, 0.07);
+  --shadow-outset:
+    4px 4px 10px rgba(0, 0, 0, 0.12), -2px -2px 6px rgba(255, 255, 255, 0.8);
+  --shadow-sm:
+    2px 2px 4px rgba(0, 0, 0, 0.08), -1px -1px 3px rgba(255, 255, 255, 0.6);
+}
+
+/* MAIN CONTAINER */
+.assistant-shell {
+  padding: 0 !important;
+  height: 100% !important;
+  background: var(--bg-primary) !important;
+}
+
+/* Hide assistant shell when inside an inactive tab section */
+.tab-section:not(.is-active).assistant-shell {
+  display: none !important;
+}
+
+/* Show assistant shell with flex when active */
+.tab-section.is-active.assistant-shell {
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+.assistant-shell .chat-container {
+  display: flex !important;
+  flex-direction: column !important;
+  height: calc(100vh - 200px) !important;
+  background: var(--bg-primary) !important;
+  border-radius: 0 !important;
+  margin: 0 !important;
+  max-width: 100% !important;
+  width: 100% !important;
+}
+
+/* HEADER */
+.assistant-shell .header {
+  background: var(--surface) !important;
+  color: var(--text-primary) !important;
+  padding: 18px 24px !important;
+  text-align: center !important;
+  font-weight: 700 !important;
+  font-size: 16px !important;
+  box-shadow: var(--shadow-outset) !important;
+  letter-spacing: 0.3px !important;
+  margin: 0 !important;
+  flex-shrink: 0 !important;
+}
+
+/* CHAT BOX */
+.assistant-shell .chat-box {
+  flex: 1 !important;
+  padding: 24px !important;
+  overflow-y: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 16px !important;
+  background: var(--bg-primary) !important;
+  scroll-behavior: smooth !important;
+  max-width: 100% !important;
+  margin: 0 auto !important;
+}
+
+/* CENTER CHAT CONTENT */
+.assistant-shell .chat-box {
+  align-items: flex-start !important;
+}
+
+/* MESSAGE STYLING */
+.assistant-shell .msg {
+  padding: 0 !important;
+  border-radius: 16px !important;
+  max-width: 95% !important;
+  line-height: 1.7 !important;
+  font-size: 14px !important;
+  word-wrap: break-word !important;
+  transition: all 0.3s ease !important;
+  margin: 0 !important;
+  animation: message-appear 0.3s ease-out !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+}
+
+/* USER MESSAGE */
+.assistant-shell .msg.user {
+  background: var(--surface) !important;
+  align-self: flex-end !important;
+  padding: 14px 18px !important;
+  box-shadow: var(--shadow-outset) !important;
+  color: var(--text-primary) !important;
+  font-weight: 500 !important;
+  border-radius: 18px !important;
+  max-width: 75% !important;
+  margin-right: 0 !important;
+}
+
+/* BOT MESSAGE */
+.assistant-shell .msg.bot {
+  background: var(--surface) !important;
+  align-self: flex-start !important;
+  box-shadow: var(--shadow-outset) !important;
+  width: auto !important;
+  max-width: 90% !important;
+  position: relative !important;
+  border: none !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0 !important;
+  padding: 0 !important;
+}
+
+/* MESSAGE HEADER (speak button) */
+.assistant-shell .msg-header {
+  display: flex !important;
+  justify-content: flex-start !important;
+  margin-bottom: 0px !important;
+  gap: 8px !important;
+  align-items: center !important;
+  padding: 12px 16px 0 16px !important;
+}
+
+/* MESSAGE CONTENT */
+.assistant-shell .msg-content {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+  margin-top: 0 !important;
+  line-height: 1.8 !important;
+  color: var(--text-primary) !important;
+  font-size: 14px !important;
+  word-wrap: break-word !important;
+  overflow-wrap: break-word !important;
+  white-space: normal !important;
+  word-break: break-word !important;
+  padding: 12px 16px !important;
+}
+
+.assistant-shell .msg-content p {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* SPEAK BUTTON */
+.assistant-shell .speak-btn {
+  background: var(--surface) !important;
+  border: none !important;
+  color: var(--accent-blue) !important;
+  border-radius: 10px !important;
+  padding: 8px 12px !important;
+  cursor: pointer !important;
+  font-size: 16px !important;
+  transition: all 0.3s ease !important;
+  box-shadow: var(--shadow-outset) !important;
+  font-weight: 600 !important;
+  min-width: 40px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.assistant-shell .speak-btn:hover {
+  transform: translateY(-2px) !important;
+  box-shadow:
+    var(--shadow-outset),
+    0 0 0 3px rgba(59, 89, 152, 0.15) !important;
+}
+
+.assistant-shell .speak-btn.active {
+  background: var(--accent-blue) !important;
+  color: white !important;
+  box-shadow:
+    var(--shadow-outset),
+    0 0 12px rgba(59, 89, 152, 0.4) !important;
+  animation: pulse-speak 1.5s infinite !important;
+}
+
+/* SCHEME CARD - NEUMORPHISM */
+.assistant-shell .scheme-card {
+  background: var(--surface) !important;
+  border-radius: 18px !important;
+  padding: 20px !important;
+  margin-top: 0 !important;
+  box-shadow: var(--shadow-outset) !important;
+  transition: all 0.3s ease !important;
+  border: none !important;
+  cursor: pointer !important;
+  overflow: hidden !important;
+  position: relative !important;
+}
+
+.assistant-shell .scheme-card:hover {
+  transform: translateY(-4px) !important;
+  box-shadow:
+    var(--shadow-outset),
+    0 0 0 2px rgba(59, 89, 152, 0.1) !important;
+}
+
+.assistant-shell .scheme-card.selected {
+  background: var(--surface-light) !important;
+  box-shadow:
+    var(--shadow-outset),
+    0 0 0 3px rgba(243, 156, 18, 0.2) !important;
+  animation: bounce-select 0.3s ease-out !important;
+}
+
+/* RESPONSE HEADER */
+.assistant-shell .response-header {
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  color: var(--accent-blue) !important;
+  margin-bottom: 14px !important;
+  padding-bottom: 12px !important;
+  border-bottom: 2px solid rgba(59, 89, 152, 0.1) !important;
+  line-height: 1.4 !important;
+}
+
+/* RESPONSE SECTION */
+.assistant-shell .response-section {
+  margin-bottom: 16px !important;
+}
+
+.assistant-shell .response-section:last-of-type {
+  margin-bottom: 0 !important;
+}
+
+/* SECTION TITLE */
+.assistant-shell .section-title {
+  font-weight: 700 !important;
+  color: var(--accent-blue) !important;
+  margin-top: 14px !important;
+  margin-bottom: 10px !important;
+  font-size: 15px !important;
+  letter-spacing: 0.3px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 10px 0 !important;
+}
+
+.assistant-shell .section-content {
+  margin-top: 8px !important;
+}
+
+/* RESPONSE TEXT */
+.assistant-shell .response-text {
+  color: var(--text-secondary) !important;
+  line-height: 1.7 !important;
+  margin: 8px 0 !important;
+}
+
+/* BULLET LIST */
+.assistant-shell .bullet-list {
+  list-style: none !important;
+  padding: 0 !important;
+  margin: 10px 0 !important;
+}
+
+.assistant-shell .bullet-list li {
+  padding: 8px 0 8px 26px !important;
+  margin: 6px 0 !important;
+  position: relative !important;
+  color: var(--text-secondary) !important;
+  line-height: 1.7 !important;
+}
+
+.assistant-shell .bullet-list li:before {
+  content: "•" !important;
+  position: absolute !important;
+  left: 0 !important;
+  color: var(--accent-blue) !important;
+  font-weight: bold !important;
+  font-size: 18px !important;
+}
+
+/* SECTION PARAGRAPH */
+.assistant-shell .section-paragraph {
+  margin: 10px 0 !important;
+  color: var(--text-secondary) !important;
+  line-height: 1.7 !important;
+}
+
+/* INPUT AREA */
+.assistant-shell .input-area {
+  display: flex !important;
+  padding: 20px !important;
+  gap: 12px !important;
+  background: var(--bg-primary) !important;
+  border-top: none !important;
+  border-radius: 0 !important;
+  flex-wrap: wrap !important;
+  flex-shrink: 0 !important;
+}
+
+/* SEARCH PANEL */
+.assistant-shell .search-panel {
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  gap: 14px !important;
+}
+
+/* SEARCH INPUT */
+.assistant-shell .search-input {
+  flex: 1 !important;
+  min-width: 0 !important;
+  padding: 14px 16px !important;
+  font-size: 14px !important;
+  border: none !important;
+  border-radius: 12px !important;
+  font-family: "Segoe UI", sans-serif !important;
+  resize: none !important;
+  word-wrap: break-word !important;
+  overflow-wrap: break-word !important;
+  max-height: 100px !important;
+  min-height: 44px !important;
+  overflow-y: auto !important;
+  background: var(--surface) !important;
+  color: var(--text-primary) !important;
+  transition: all 0.3s ease !important;
+  box-shadow: var(--shadow-inset) !important;
+}
+
+.assistant-shell .search-input:focus {
+  outline: none !important;
+  background: var(--surface-light) !important;
+  box-shadow:
+    var(--shadow-inset),
+    0 0 0 3px rgba(59, 89, 152, 0.1) !important;
+}
+
+.assistant-shell .search-input::placeholder {
+  color: var(--text-light) !important;
+}
+
+/* BUTTON GROUP */
+.assistant-shell .button-group {
+  display: flex !important;
+  gap: 10px !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  flex-wrap: wrap !important;
+}
+
+/* BUTTONS */
+.assistant-shell button {
+  padding: 12px 18px !important;
+  background: var(--surface) !important;
+  color: var(--text-primary) !important;
+  border: none !important;
+  cursor: pointer !important;
+  border-radius: 12px !important;
+  font-size: 13px !important;
+  transition: all 0.3s ease !important;
+  font-weight: 600 !important;
+  white-space: nowrap !important;
+  box-shadow: var(--shadow-outset) !important;
+}
+
+.assistant-shell button:hover {
+  transform: translateY(-2px) !important;
+  box-shadow:
+    var(--shadow-outset),
+    0 0 0 2px rgba(59, 89, 152, 0.1) !important;
+}
+
+.assistant-shell button:active {
+  transform: translateY(0) !important;
+  box-shadow: var(--shadow-inset) !important;
+}
+
+/* SEND BUTTON */
+.assistant-shell .send-btn {
+  background: var(--accent-blue) !important;
+  color: white !important;
+  border: none !important;
+  padding: 12px 24px !important;
+  font-weight: 600 !important;
+  box-shadow:
+    var(--shadow-outset),
+    0 0 0 2px rgba(59, 89, 152, 0.15) !important;
+}
+
+.assistant-shell .send-btn:hover {
+  box-shadow:
+    var(--shadow-outset),
+    0 0 0 4px rgba(59, 89, 152, 0.25) !important;
+}
+
+/* VOICE BUTTON */
+.assistant-shell .voice-btn {
+  padding: 12px 16px !important;
+  background: var(--surface) !important;
+  border: none !important;
+  box-shadow: var(--shadow-outset) !important;
+}
+
+.assistant-shell .voice-btn:hover {
+  box-shadow:
+    var(--shadow-outset),
+    0 0 0 2px rgba(59, 89, 152, 0.1) !important;
+}
+
+/* LANGUAGE SELECTOR */
+.assistant-shell .lang-selector {
+  padding: 10px 16px !important;
+  background: var(--surface) !important;
+  color: var(--accent-blue) !important;
+  border: none !important;
+  font-weight: 600 !important;
+  box-shadow: var(--shadow-outset) !important;
+}
+
+.assistant-shell .lang-selector:hover {
+  box-shadow:
+    var(--shadow-outset),
+    0 0 0 2px rgba(59, 89, 152, 0.1) !important;
+}
+
+/* CLEAR BUTTON */
+.assistant-shell .clear-btn {
+  padding: 10px 16px !important;
+  background: var(--surface) !important;
+  color: var(--text-primary) !important;
+  border: none !important;
+  box-shadow: var(--shadow-outset) !important;
+}
+
+.assistant-shell .clear-btn:hover {
+  box-shadow:
+    var(--shadow-outset),
+    0 0 0 2px rgba(59, 89, 152, 0.1) !important;
+}
+
+/* SHIMMER LOADING */
+.assistant-shell .shimmer {
+  animation: shimmer 1.5s infinite !important;
+}
+
+.assistant-shell .shimmer-line {
+  height: 10px !important;
+  background: rgba(59, 89, 152, 0.1) !important;
+  margin: 10px 0 !important;
+  border-radius: 6px !important;
+}
+
+.assistant-shell .shimmer-line.short {
+  width: 60% !important;
+}
+
+/* COMPARE BUTTON */
+.compare-btn {
+  position: fixed !important;
+  bottom: 80px !important;
+  right: 20px !important;
+  padding: 12px 16px !important;
+  background: linear-gradient(
+    135deg,
+    var(--secondary-color) 0%,
+    #764ba2 100%
+  ) !important;
+  color: white !important;
+  border: none !important;
+  border-radius: 12px !important;
+  display: none !important;
+  font-weight: 600 !important;
+  box-shadow: var(--shadow-md) !important;
+  cursor: pointer !important;
+  transition: all 0.3s ease !important;
+  z-index: 1000 !important;
+}
+
+.compare-btn:hover {
+  box-shadow: var(--shadow-lg) !important;
+  transform: translateY(-2px) !important;
+}
+
+/* ANIMATIONS */
+@keyframes shimmer {
+  0% {
+    opacity: 0.6;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.6;
+  }
+}
+
+@keyframes pulse-speak {
+  0% {
+    box-shadow:
+      inset -2px -2px 6px rgba(255, 255, 255, 0.3),
+      inset 2px 2px 6px rgba(0, 0, 0, 0.3),
+      0 0 12px rgba(59, 89, 152, 0.5);
+  }
+  50% {
+    box-shadow:
+      inset -2px -2px 6px rgba(255, 255, 255, 0.3),
+      inset 2px 2px 6px rgba(0, 0, 0, 0.3),
+      0 0 20px rgba(59, 89, 152, 0.8);
+  }
+  100% {
+    box-shadow:
+      inset -2px -2px 6px rgba(255, 255, 255, 0.3),
+      inset 2px 2px 6px rgba(0, 0, 0, 0.3),
+      0 0 12px rgba(59, 89, 152, 0.5);
+  }
+}
+
+@keyframes bounce-select {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.02);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes message-appear {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* SCROLLBAR STYLING */
+.assistant-shell .chat-box::-webkit-scrollbar {
+  width: 8px !important;
+}
+
+.assistant-shell .chat-box::-webkit-scrollbar-track {
+  background: var(--bg-light) !important;
+}
+
+.assistant-shell .chat-box::-webkit-scrollbar-thumb {
+  background: #ccc !important;
+  border-radius: 4px !important;
+}
+
+.assistant-shell .chat-box::-webkit-scrollbar-thumb:hover {
+  background: #999 !important;
+}
+
+/* RESPONSIVE DESIGN */
+@media (max-width: 768px) {
+  .assistant-shell .chat-container {
+    height: calc(100vh - 180px) !important;
+  }
+
+  .assistant-shell .msg {
+    max-width: 92% !important;
+    font-size: 13px !important;
+    padding: 12px 14px !important;
+  }
+
+  .assistant-shell .msg.user {
+    max-width: 85% !important;
+  }
+
+  .assistant-shell .search-input {
+    font-size: 13px !important;
+    padding: 10px !important;
+  }
+
+  .assistant-shell button {
+    padding: 8px 12px !important;
+    font-size: 12px !important;
+  }
+
+  .assistant-shell .button-group {
+    justify-content: space-between !important;
+  }
+
+  .assistant-shell .scheme-card {
+    padding: 14px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .assistant-shell .header {
+    font-size: 14px !important;
+    padding: 12px 16px !important;
+  }
+
+  .assistant-shell .chat-box {
+    padding: 12px !important;
+    gap: 8px !important;
+  }
+
+  .assistant-shell .scheme-card {
+    padding: 12px !important;
+  }
+
+  .assistant-shell .input-area {
+    padding: 12px !important;
+  }
+
+  .assistant-shell button {
+    padding: 8px 10px !important;
+    font-size: 11px !important;
+  }
+
+  .assistant-shell .msg.user {
+    max-width: 90% !important;
+  }
+}
+
+.assistant-shell .header {
+  background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%) !important;
+  color: white !important;
+  padding: 16px 20px !important;
+  text-align: center !important;
+  font-weight: 700 !important;
+  font-size: 16px !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important;
+  letter-spacing: 0.3px !important;
+  margin: 0 !important;
+}
+
+.assistant-shell .chat-box {
+  flex: 1 !important;
+  padding: 20px !important;
+  overflow-y: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+  background: #f5f7fa !important;
+  scroll-behavior: smooth !important;
+}
+
+/* Message Styling */
+.assistant-shell .msg {
+  padding: 0 !important;
+  border-radius: 8px !important;
+  max-width: 95% !important;
+  line-height: 1.6 !important;
+  font-size: 14px !important;
+  word-wrap: break-word !important;
+  transition: none !important;
+  margin: 0 !important;
+  animation: message-appear 0.3s ease-out !important;
+}
+
+.assistant-shell .msg.user {
+  background: #e3f2fd !important;
+  align-self: flex-end !important;
+  padding: 12px 16px !important;
+  box-shadow: none !important;
+  color: #1a237e !important;
+  font-weight: 500 !important;
+  border-radius: 12px !important;
+  max-width: 80%;
+}
+
+.assistant-shell .msg.bot {
+  background: transparent !important;
+  align-self: flex-start !important;
+  box-shadow: none !important;
+  width: 100%;
+  max-width: 100%;
+  position: relative !important;
+  border: none !important;
+}
+
+/* Message Header for speak button */
+.assistant-shell .msg-header {
+  display: flex !important;
+  justify-content: flex-end !important;
+  margin-bottom: 8px !important;
+  gap: 6px !important;
+}
+
+.assistant-shell .msg-content {
+  margin-top: 4px !important;
+  line-height: 1.8 !important;
+  color: #2c3e50 !important;
+  font-size: 14px !important;
+  word-wrap: break-word !important;
+  overflow-wrap: break-word !important;
+  white-space: normal !important;
+  word-break: break-word !important;
+  padding: 0 !important;
+}
+
+.assistant-shell .msg-content p {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* Speak Button */
+.assistant-shell .speak-btn {
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%) !important;
+  border: 2px solid rgba(102, 126, 234, 0.3) !important;
+  color: #667eea !important;
+  border-radius: 10px !important;
+  padding: 8px 12px !important;
+  cursor: pointer !important;
+  font-size: 14px !important;
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+  box-shadow:
+    -2px -2px 6px rgba(255, 255, 255, 0.7),
+    2px 2px 6px rgba(0, 0, 0, 0.1) !important;
+  font-weight: 600 !important;
+  min-width: 40px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border: none !important;
+  padding: 6px 10px !important;
+}
+
+.assistant-shell .speak-btn:hover {
+  box-shadow:
+    -4px -4px 8px rgba(255, 255, 255, 0.7),
+    4px 4px 12px rgba(102, 126, 234, 0.3) !important;
+  transform: translateY(-2px) scale(1.05) !important;
+  border-color: rgba(102, 126, 234, 0.6) !important;
+}
+
+.assistant-shell .speak-btn.active {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+  color: white !important;
+  border-color: #667eea !important;
+  box-shadow:
+    inset -2px -2px 6px rgba(255, 255, 255, 0.3),
+    inset 2px 2px 6px rgba(0, 0, 0, 0.3),
+    0 0 12px rgba(102, 126, 234, 0.5) !important;
+  animation: pulse-speak 1.5s infinite !important;
+}
+
+/* Scheme Card */
+.assistant-shell .scheme-card {
+  background: #ffffff !important;
+  border-radius: 8px !important;
+  padding: 20px !important;
+  margin-top: 0 !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important;
+  transition: all 0.3s ease !important;
+  border-left: 5px solid #3b5998 !important;
+  cursor: pointer !important;
+}
+
+.assistant-shell .scheme-card:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15) !important;
+  border-left-color: #2c3e50 !important;
+}
+
+.assistant-shell .scheme-card.selected {
+  background: #fffbf0 !important;
+  box-shadow: 0 4px 12px rgba(253, 203, 110, 0.3) !important;
+  border-left-color: #f39c12 !important;
+  animation: bounce-select 0.3s ease-out !important;
+}
+
+/* Response Formatting */
+.assistant-shell .response-header {
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  color: #2c3e50 !important;
+  margin-bottom: 16px !important;
+  padding-bottom: 12px !important;
+  border-bottom: 2px solid #ecf0f1 !important;
+}
+
+.assistant-shell .response-section {
+  margin-bottom: 16px !important;
+}
+
+.assistant-shell .response-section:first-of-type {
+  margin-top: 0 !important;
+}
+
+.assistant-shell .response-text {
+  color: #333 !important;
+  line-height: 1.6 !important;
+  margin: 8px 0 !important;
+}
+
+.assistant-shell .section-title {
+  font-weight: 700 !important;
+  color: #2c3e50 !important;
+  margin-top: 16px !important;
+  margin-bottom: 10px !important;
+  font-size: 15px !important;
+  letter-spacing: 0.5px !important;
+  display: block !important;
+  padding: 10px 0 8px 0 !important;
+  border-bottom: 2px solid #ecf0f1 !important;
+}
+
+.assistant-shell .section-content {
+  margin-top: 8px !important;
+}
+
+/* Bullet List */
+.assistant-shell .bullet-list {
+  list-style: none !important;
+  padding: 0 !important;
+  margin: 8px 0 !important;
+}
+
+.assistant-shell .bullet-list li {
+  padding: 6px 0 6px 24px !important;
+  margin: 4px 0 !important;
+  position: relative !important;
+  color: #333 !important;
+  line-height: 1.6 !important;
+}
+
+.assistant-shell .bullet-list li:before {
+  content: "•" !important;
+  position: absolute !important;
+  left: 0 !important;
+  color: #3b5998 !important;
+  font-weight: bold !important;
+  font-size: 16px !important;
+}
+
+.assistant-shell .section-paragraph {
+  margin: 8px 0 !important;
+  color: #333 !important;
+  line-height: 1.6 !important;
+}
+
+/* Input Area */
+.assistant-shell .input-area {
+  display: flex !important;
+  padding: 16px !important;
+  gap: 10px !important;
+  background: #ffffff !important;
+  border-top: 1px solid #ecf0f1 !important;
+  border-radius: 0 !important;
+  flex-wrap: wrap !important;
+}
+
+.assistant-shell .search-panel {
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  gap: 12px !important;
+}
+
+.assistant-shell .search-input {
+  flex: 1 !important;
+  min-width: 0 !important;
+  padding: 12px !important;
+  font-size: 14px !important;
+  border: 1px solid #d0d0d0 !important;
+  border-radius: 6px !important;
+  font-family: "Segoe UI", sans-serif !important;
+  resize: none !important;
+  word-wrap: break-word !important;
+  overflow-wrap: break-word !important;
+  max-height: 100px !important;
+  min-height: 40px !important;
+  overflow-y: auto !important;
+  background: #ffffff !important;
+  color: #333 !important;
+  transition: all 0.3s ease !important;
+}
+
+.assistant-shell .search-input:focus {
+  outline: none !important;
+  border-color: #3b5998 !important;
+  box-shadow: 0 0 8px rgba(59, 89, 152, 0.2) !important;
+}
+
+.assistant-shell .search-input::placeholder {
+  color: #999 !important;
+}
+
+/* Button Group */
+.assistant-shell .button-group {
+  display: flex !important;
+  gap: 8px !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  flex-wrap: wrap !important;
+}
+
+.assistant-shell button {
+  padding: 10px 16px !important;
+  background: #f0f0f0 !important;
+  color: #333 !important;
+  border: 1px solid #d0d0d0 !important;
+  cursor: pointer !important;
+  border-radius: 6px !important;
+  font-size: 13px !important;
+  transition: all 0.3s ease !important;
+  font-weight: 600 !important;
+  white-space: nowrap !important;
+  box-shadow: none !important;
+}
+
+.assistant-shell button:hover {
+  background: #e8e8e8 !important;
+  border-color: #999 !important;
+}
+
+.assistant-shell button:active {
+  transform: scale(0.98) !important;
+}
+
+/* Send Button */
+.assistant-shell .send-btn {
+  background: #00356b !important;
+  color: white !important;
+  border: none !important;
+  padding: 10px 20px !important;
+  font-weight: 600 !important;
+}
+
+.assistant-shell .send-btn:hover {
+  background: #002a55 !important;
+}
+
+/* Voice Button */
+.assistant-shell .voice-btn {
+  padding: 10px 14px !important;
+  background: #f0f0f0 !important;
+  border: 1px solid #d0d0d0 !important;
+}
+
+.assistant-shell .voice-btn:hover {
+  background: #e8e8e8 !important;
+}
+
+/* Language Selector */
+.assistant-shell .lang-selector {
+  padding: 8px 14px !important;
+  background: #f0f0f0 !important;
+  color: #00a8cc !important;
+  border: 1px solid #d0d0d0 !important;
+  font-weight: 500 !important;
+}
+
+.assistant-shell .lang-selector:hover {
+  background: #e8e8e8 !important;
+}
+
+/* Clear Button */
+.assistant-shell .clear-btn {
+  padding: 8px 14px !important;
+  background: #f0f0f0 !important;
+  color: #333 !important;
+  border: 1px solid #d0d0d0 !important;
+}
+
+.assistant-shell .clear-btn:hover {
+  background: #e8e8e8 !important;
+}
+
+/* Shimmer Loading Animation */
+.assistant-shell .shimmer {
+  animation: shimmer 1.5s infinite !important;
+}
+
+.assistant-shell .shimmer-line {
+  height: 10px !important;
+  background: #ddd !important;
+  margin: 8px 0 !important;
+  border-radius: 5px !important;
+}
+
+.assistant-shell .shimmer-line.short {
+  width: 60% !important;
+}
+
+/* Compare Button */
+.compare-btn {
+  position: fixed !important;
+  bottom: 80px !important;
+  right: 20px !important;
+  padding: 12px 16px !important;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+  color: white !important;
+  border: none !important;
+  border-radius: 12px !important;
+  display: none !important;
+  font-weight: 600 !important;
+  box-shadow:
+    -4px -4px 8px rgba(255, 255, 255, 0.7),
+    4px 4px 8px rgba(0, 0, 0, 0.15) !important;
+  cursor: pointer !important;
+  transition: all 0.3s ease !important;
+  z-index: 1000 !important;
+}
+
+.compare-btn:hover {
+  box-shadow:
+    -6px -6px 12px rgba(255, 255, 255, 0.7),
+    6px 6px 12px rgba(0, 0, 0, 0.2) !important;
+  transform: translateY(-2px) !important;
+}
+
+/* Animations */
+@keyframes shimmer {
+  0% {
+    opacity: 0.6;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.6;
+  }
+}
+
+@keyframes pulse-speak {
+  0% {
+    box-shadow:
+      inset -2px -2px 6px rgba(255, 255, 255, 0.3),
+      inset 2px 2px 6px rgba(0, 0, 0, 0.3),
+      0 0 12px rgba(102, 126, 234, 0.5);
+  }
+  50% {
+    box-shadow:
+      inset -2px -2px 6px rgba(255, 255, 255, 0.3),
+      inset 2px 2px 6px rgba(0, 0, 0, 0.3),
+      0 0 20px rgba(102, 126, 234, 0.8);
+  }
+  100% {
+    box-shadow:
+      inset -2px -2px 6px rgba(255, 255, 255, 0.3),
+      inset 2px 2px 6px rgba(0, 0, 0, 0.3),
+      0 0 12px rgba(102, 126, 234, 0.5);
+  }
+}
+
+@keyframes bounce-select {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.02);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes message-appear {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .assistant-shell .chat-container {
+    height: calc(100vh - 180px) !important;
+  }
+
+  .assistant-shell .msg {
+    max-width: 92% !important;
+    font-size: 13px !important;
+    padding: 12px 14px !important;
+  }
+
+  .assistant-shell .search-input {
+    font-size: 13px !important;
+    padding: 10px !important;
+  }
+
+  .assistant-shell button {
+    padding: 8px 12px !important;
+    font-size: 12px !important;
+  }
+
+  .assistant-shell .button-group {
+    justify-content: space-between !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .assistant-shell .header {
+    font-size: 14px !important;
+    padding: 12px 16px !important;
+  }
+
+  .assistant-shell .chat-box {
+    padding: 12px !important;
+    gap: 8px !important;
+  }
+
+  .assistant-shell .scheme-card {
+    padding: 12px !important;
+  }
+
+  .assistant-shell .input-area {
+    padding: 12px !important;
+  }
+
+  .assistant-shell button {
+    padding: 8px 10px !important;
+    font-size: 11px !important;
+  }
+}

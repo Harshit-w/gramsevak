@@ -1,0 +1,170 @@
+/* ========================================================
+   GRAMSEVAK PURE MONOCHROME CINEMATIC ROTATING LOADER
+======================================================== */
+
+#globalLoader {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  /* Dark translucent tint with heavy backdrop blur */
+  background: rgba(10, 20, 15, 0.62) !important;
+  backdrop-filter: blur(18px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(140%) !important;
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 99999;
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.45s cubic-bezier(0.4, 0, 0.2, 1),
+              visibility 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: opacity, visibility;
+  overflow: hidden;
+}
+
+#globalLoader.fade-out {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* Central Stage - Expanded for presence */
+.loader-stage {
+  position: relative;
+  width: 200px;
+  height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 1200px;
+}
+
+/* Neutral Pure Silver Ambient Glow Behind */
+.loader-ambient-glow {
+  position: absolute;
+  inset: 15px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.15) 0%, rgba(74, 222, 128, 0.08) 50%, transparent 75%);
+  filter: blur(28px);
+  animation: whitePulse 2.8s ease-in-out infinite alternate;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Inner Dotted Counter-Orbit Ring */
+.loader-blur-ring {
+  position: absolute;
+  inset: 8px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  border-top-color: rgba(255, 255, 255, 0.9);
+  border-right-color: rgba(255, 255, 255, 0.25);
+  filter: blur(0.75px);
+  animation: orbitSpin 1.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+  z-index: 2;
+}
+
+.loader-blur-ring-inner {
+  position: absolute;
+  inset: 22px;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(255, 255, 255, 0.3);
+  animation: orbitSpinReverse 3.2s linear infinite;
+  z-index: 2;
+}
+
+/* Central Logo Vessel (Increased from 64px to 110px) */
+.loader-logo-wrapper {
+  position: relative;
+  z-index: 5;
+  width: 96px;
+  height: 96px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: logoFullSpin 1.8s linear infinite;
+  transform-style: preserve-3d;
+}
+
+/* Primary SVG: Converts all green/colors to Pure White/Silver with layered shadows */
+.loader-logo-svg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: brightness(0) invert(1)
+          drop-shadow(0 10px 20px rgba(0, 0, 0, 0.5))
+          drop-shadow(0 0 14px rgba(255, 255, 255, 0.4));
+  will-change: transform, filter;
+}
+
+/* Ghost Blur Layer for Synthetic Motion Trail */
+.loader-logo-ghost {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: brightness(0) invert(1) blur(5px);
+  opacity: 0.3;
+  pointer-events: none;
+  animation: ghostLag 1.8s linear infinite;
+}
+
+/* Typography Underneath */
+.loader-caption {
+  margin-top: 1.75rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  z-index: 10;
+}
+
+.loader-title {
+  color: #ffffff;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+}
+
+.loader-subtitle {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+}
+
+/* --- KEYFRAMES --- */
+/* Continuous, uniform 360-degree rotation */
+@keyframes logoFullSpin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Motion blur ghost lag staying aligned across the full 360 loop */
+@keyframes ghostLag {
+  0% { transform: rotate(-10deg); opacity: 0.2; }
+  50% { transform: rotate(170deg); opacity: 0.4; }
+  100% { transform: rotate(350deg); opacity: 0.2; }
+}
+
+@keyframes orbitSpin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes orbitSpinReverse {
+  0% { transform: rotate(360deg); }
+  100% { transform: rotate(0deg); }
+}
+
+@keyframes whitePulse {
+  0% { transform: scale(0.92); opacity: 0.35; }
+  100% { transform: scale(1.15); opacity: 0.7; }
+}
