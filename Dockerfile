@@ -25,6 +25,25 @@ RUN python -m venv /opt/venv \
     && python -m pip install -r requirements.txt -c requirements.snapshot.txt \
     && python -m pip check
 
+# Rebuild the upstream proxy with patched Go/HTTP dependencies. The stock image
+# still embeds older Go components; module replacements keep the fixes explicit.
+FROM golang:1.27.3-alpine@sha256:d200d2dd76b03a99b52651fd1325aff7dcd35422c35c01bac56571b0507f3deb AS proxy-builder
+ENV CGO_ENABLED=0 GOTOOLCHAIN=local
+RUN go install github.com/caddyserver/xcaddy/cmd/xcaddy@v0.4.7 \
+    && xcaddy build v2.11.7 --output /usr/bin/caddy \
+       --replace golang.org/x/net=golang.org/x/net@v0.62.0 \
+       --replace github.com/go-chi/chi/v5=github.com/go-chi/chi/v5@v5.4.0 \
+       --replace github.com/go-jose/go-jose/v4=github.com/go-jose/go-jose/v4@v4.1.6
+
+# The proxy has no application code or credentials. Initialize volume ownership
+# so certificate storage works as non-root, without file capabilities or curl.
+FROM caddy:2.11.7-alpine@sha256:eb4d35b7452d1ab6171fbdbe8d9275b2301dad6dad92115d91e19fb9b24d510f AS proxy
+COPY --from=proxy-builder /usr/bin/caddy /usr/bin/caddy
+RUN mkdir -p /data/caddy /config/caddy \
+    && chown -R 10001:10001 /data /config \
+    && apk del --no-network curl
+USER 10001:10001
+
 FROM base AS runtime
 ENV APP_ENV=production \
     HF_HOME=/home/gramsevak/.cache/huggingface \

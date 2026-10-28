@@ -325,6 +325,108 @@ Default configurable limits:
 
 All numeric limits must be positive integers. Request-body limits check both declared length and actual streamed bytes, including requests without `Content-Length`. Set equivalent or lower limits at the reverse proxy to reject oversized traffic before it reaches Python. Storage quotas are application checks rather than a filesystem sandbox; use deployment disk limits as appropriate.
 
+## Reusable production Compose profile
+
+`compose.yaml` has separate `local` and `production` profiles. Existing local
+commands such as `docker compose up -d app` and `docker compose stop app` still
+work; an explicit service name enables its profile. To start the whole local
+stack, use `docker compose --profile local up -d app`. Do not run the two app
+services against the same database at the same time.
+
+The production profile is prepared for a Linux Docker server with a public DNS
+hostname pointing directly to it. It does not publish or provision a server.
+Before using it, configure the server's untracked `.env` using
+`.env.production.example`: set `PUBLIC_DOMAIN` to the bare hostname and
+`ACME_EMAIL` to your certificate contact address, generate independent signing
+keys, and configure the provider credentials and any required graph service.
+The production app receives `APP_ENV=production` and `ALLOWED_HOSTS=PUBLIC_DOMAIN`
+from Compose. Keep registration disabled unless real CAPTCHA is configured.
+Copy the existing database, private uploads and knowledge export to the intended
+server paths, with service-account access and backups, before startup. The bind
+mounts intentionally refuse to create missing data paths.
+
+After choosing a host/domain, configuring DNS and allowing inbound TCP 80/443:
+
+```powershell
+docker compose stop app
+docker compose --profile production config -q
+docker compose --profile production up -d --build app-production proxy
+docker compose --profile production ps
+```
+
+These are future deployment commands, not instructions to expose the current
+development computer. Stop production with
+`docker compose --profile production stop proxy app-production general-redis`.
+Never use volume deletion as a troubleshooting step.
+
+Only Caddy publishes ports. The app and Redis have no production host bindings.
+Caddy runs as UID 10001 with a read-only root filesystem, dropped capabilities,
+bounded resources, no administrative API, and separate persistent certificate
+volumes. Its configuration is inline in Compose, so no separate Caddyfile is
+required. HTTP requests receive 400 instead of forwarding submitted credentials
+through a redirect; automatic certificate challenges remain available. HTTPS
+requests have an 11 MiB body limit, with the application's tighter route limits
+still applied. Caddy does not serve uploads or mount application secrets.
+
+The dedicated backend subnet is `172.30.41.0/29`; Caddy is `.2` and the app is `.3`.
+Uvicorn trusts forwarding headers only from `.2` and container loopback for the
+health probe. Caddy replaces incoming forwarded client/protocol headers. If this
+subnet conflicts with the future server, change its subnet, both static IPs,
+Caddy's fixed upstream and Uvicorn's trusted address together. The fixed upstream
+ensures proxy traffic uses the backend network rather than a shared egress IP.
+Do not replace the trust list with `*`.
+This setup assumes Caddy is the first public proxy. A CDN, managed ingress or
+load balancer requires a separate review of peer trust and client-IP forwarding.
+
+Certificates, public DNS, renewals, effective firewall rules, HTTPS response
+headers and private-route denial must still be verified on the actual server.
+The prepared profile cannot establish these facts before hosting is chosen.
+
+### Container package advisory review (2026-10-28)
+
+An OSV query of all 98 installed Python distributions in the current application
+image returned no advisories. A Docker Scout scan of an in-memory package
+inventory from the application and Redis images covered 225 package records,
+including distro-specific Debian 12 and Alpine 3.21 packages and the installed
+Python/Redis versions. This is an inventory-based scan, not a complete binary
+analysis of bundled libraries. No scanner report file was retained.
+
+The scan returned 24 distinct advisory records: 6 high, 3 medium and 15 low.
+All were reported without a fixed version for the installed distro release.
+The six high records were `util-linux` advisories CVE-2026-53613,
+CVE-2026-78409, CVE-2026-78410, CVE-2026-78408, CVE-2026-53615 and
+CVE-2026-76642. Debian's tracker describes local privileged mount/cgroup or
+disk-probing conditions, not an established HTTP exploit in this application.
+The application runs without root, capabilities, privilege escalation, block
+devices or a Docker socket; its code does not dispatch mount/cgroup/disk tools.
+These are relevant containment controls, not upstream patches or a clean scan.
+Do not suppress these records. Recheck maintained base images and distro fixes
+before release.
+
+The new proxy was also scanned. Its stock binary used Go 1.26.8 and dependencies
+with published HTTP/2/TLS fixes. The proxy build now uses Go 1.27.3, x/net 0.62.0,
+chi 5.4.0 and go-jose/v4 4.1.6, all verified from the final binary's build info.
+Removing unused curl/libcurl and their runtime dependencies removed the curl
+findings. The resulting 23 Alpine package records retain one unfixed BusyBox
+advisory, CVE-2025-60876. Its 148 Go module records retain two version-level
+matches: GHSA-mgcc-cww5-fp2q for legacy go-jose/v3 3.0.5, which has no published
+fixed v3 release, and GO-2026-5932 for the deprecated x/crypto/openpgp package.
+An offline ELF/Go function-table inspection covered 59,908 functions and found
+no linked OpenPGP functions: that module-level match does not affect the current
+binary. Legacy JOSE functions are linked; exposure of its JWK parser still needs
+an enabled-feature/source review. The selected public routes only reverse-proxy
+to the application, and do not enable an ACME server or accept JWKs for Caddy
+authentication. These facts are containment, not a patched v3 dependency. Both
+scanner matches remain recorded. No public-release clearance is implied.
+The custom proxy build downloads pinned upstream Go modules in its build stage;
+Go's checksum verification remains enabled, and build tools do not enter the
+runtime image. References:
+[Debian util-linux tracker](https://security-tracker.debian.org/tracker/source-package/util-linux),
+[Docker Scout CLI configuration](https://docs.docker.com/scout/how-tos/configure-cli/),
+[OSV query API](https://google.github.io/osv.dev/api/#operation/OSV_QueryBatch),
+[Go HTTP/2 advisory](https://pkg.go.dev/vuln/GO-2026-6603),
+[legacy JOSE advisory](https://github.com/advisories/GHSA-mgcc-cww5-fp2q).
+
 ## Verification
 
 Run the isolated tests without connecting to a production database or AI service:

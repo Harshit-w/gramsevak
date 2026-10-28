@@ -5,7 +5,8 @@
 name: gramsevak
 
 services:
-  app:
+  app: &application
+    profiles: [local]
     image: gramsevak:local
     build:
       context: .
@@ -21,7 +22,7 @@ services:
       - cache
     ports:
       - "127.0.0.1:${GRAMSEVAK_PORT:-9000}:9000"
-    environment:
+    environment: &application-environment
       APP_ENV: development
       ALLOWED_HOSTS: localhost,127.0.0.1,app
       CORS_ORIGINS: ""
@@ -77,6 +78,108 @@ services:
       timeout: 5s
       retries: 3
 
+  # Start this profile only on the future server, after filling the production
+  # environment. Never run app and app-production against the same database.
+  app-production:
+    <<: *application
+    profiles: [production]
+    ports: []
+    networks:
+      production-egress:
+      cache:
+      proxy-backend:
+        ipv4_address: 172.30.41.3
+    environment:
+      <<: *application-environment
+      APP_ENV: production
+      ALLOWED_HOSTS: "${PUBLIC_DOMAIN:-}"
+      REGISTRATION_ENABLED: "${REGISTRATION_ENABLED:-false}"
+    # Only the gateway's fixed address and this container's own health probe
+    # may supply forwarding headers. Other containers cannot spoof HTTPS/IPs.
+    command: ["python", "-m", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "9000", "--proxy-headers", "--forwarded-allow-ips", "127.0.0.1,172.30.41.2", "--no-access-log", "--no-server-header"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os, urllib.request; r=urllib.request.Request('http://127.0.0.1:9000/health', headers={'Host':os.environ['ALLOWED_HOSTS'], 'X-Forwarded-Proto':'https'}); urllib.request.urlopen(r, timeout=3).read()"]
+      start_period: 300s
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  proxy:
+    profiles: [production]
+    image: gramsevak-proxy:local
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: proxy
+    user: "10001:10001"
+    init: true
+    restart: unless-stopped
+    depends_on:
+      app-production:
+        condition: service_healthy
+    networks:
+      production-egress:
+      proxy-backend:
+        ipv4_address: 172.30.41.2
+    ports:
+      - "80:8080"
+      - "443:8443"
+    environment:
+      PUBLIC_DOMAIN: "${PUBLIC_DOMAIN:-}"
+      ACME_EMAIL: "${ACME_EMAIL:-}"
+    # Inline configuration preserves a single Compose file. Certificates are
+    # persistent; no .env, database, uploads or Docker socket enter the gateway.
+    entrypoint: ["/bin/sh", "-eu", "-c"]
+    command:
+      - |
+        : "$${PUBLIC_DOMAIN:?Set PUBLIC_DOMAIN to your public DNS hostname}"
+        : "$${ACME_EMAIL:?Set ACME_EMAIL for certificate renewal notices}"
+        exec caddy run --config /dev/stdin --adapter caddyfile <<'CADDY'
+        {
+          admin off
+          email {$$ACME_EMAIL}
+          http_port 8080
+          https_port 8443
+          auto_https disable_redirects
+          servers {
+            timeouts {
+              read_header 10s
+              read_body 60s
+              idle 120s
+            }
+          }
+        }
+        http://{$$PUBLIC_DOMAIN} {
+          respond "HTTPS is required." 400
+        }
+        https://{$$PUBLIC_DOMAIN} {
+          request_body {
+            max_size 11534336
+          }
+          header -Server
+          reverse_proxy 172.30.41.3:9000 {
+            header_up X-Forwarded-For {remote_host}
+            header_up X-Forwarded-Proto https
+          }
+        }
+        CADDY
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m,mode=1777
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    cpus: 1
+    pids_limit: 64
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
   general-redis:
     image: redis:7.4-alpine@sha256:6ba19c50b56777f5c11c58eff8ddb69d0d5f27ba131cffb63f180ccfd43c66af
     container_name: gramsevak-general-redis
@@ -110,7 +213,15 @@ secrets:
 volumes:
   application_state:
   model_cache:
+  caddy_data:
+  caddy_config:
 
 networks:
   cache:
     internal: true
+  production-egress:
+  proxy-backend:
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.30.41.0/29
