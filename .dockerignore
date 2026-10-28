@@ -1,0 +1,24 @@
+# Allow only image inputs into the build context. In particular, no .env,
+# Git history, virtual environments, databases, uploads, logs or model caches.
+**
+!Dockerfile
+!.dockerignore
+!requirements.txt
+!requirements-security.txt
+!requirements.snapshot.txt
+!app/
+!app/**
+
+# Protect against generated/private files accidentally placed inside app/.
+app/**/__pycache__/
+app/**/*.py[cod]
+app/**/.env
+app/**/.env.*
+app/**/*.pem
+app/**/*.key
+app/**/*.db
+app/**/*.db-*
+app/**/*.sqlite*
+app/**/uploads/
+app/**/logs/
+app/**/.git/

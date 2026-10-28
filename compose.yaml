@@ -1,0 +1,78 @@
+# Local Docker verification. A public deployment needs separate HTTPS/proxy
+# configuration and APP_ENV=production; do not expose this development service.
+# Stop native Uvicorn first: Windows and container processes must not open the
+# same SQLite database concurrently. Never delete volumes to troubleshoot data.
+name: gramsevak
+
+services:
+  app:
+    image: gramsevak:local
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runtime
+    init: true
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${GRAMSEVAK_PORT:-9000}:9000"
+    environment:
+      APP_ENV: development
+      ALLOWED_HOSTS: localhost,127.0.0.1,app
+      CORS_ORIGINS: ""
+      DATABASE_URL: sqlite:////state/gramsevak.db
+      UPLOADS_DIR: /uploads
+      SCHEME_STORE_PATH: /knowledge/schemes.sqlite3
+      RATE_LIMIT_DB_PATH: /state/rate_limits.sqlite3
+      # Redis is integrated in the next stage. For now use bounded local cache.
+      GENERAL_REDIS_URL: ""
+      REDIS_URL: ""
+    secrets:
+      # Existing dotenv loaders read this read-only file. Credentials are never
+      # build arguments, image layers or interpolated Compose environment values.
+      - source: runtime_environment
+        target: /app/.env
+    volumes:
+      # Keep writable SQLite journals/rate limits persistent beside the DB mount.
+      - application_state:/state
+      - type: bind
+        source: ${GRAMSEVAK_DATABASE_FILE:-./gramsevak.db}
+        target: /state/gramsevak.db
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${GRAMSEVAK_UPLOADS_DIR:-./data/uploads}
+        target: /uploads
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${GRAMSEVAK_SCHEME_STORE_FILE:-./data/schemes.sqlite3}
+        target: /knowledge/schemes.sqlite3
+        read_only: true
+        bind:
+          create_host_path: false
+      - model_cache:/home/gramsevak/.cache/huggingface
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=256m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 3g
+    cpus: 2
+    pids_limit: 256
+    stop_grace_period: 30s
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9000/health', timeout=3).read()"]
+      start_period: 300s
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+secrets:
+  runtime_environment:
+    file: ./.env
+
+volumes:
+  application_state:
+  model_cache:

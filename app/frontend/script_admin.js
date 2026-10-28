@@ -434,7 +434,7 @@ async function handleNewUser(e) {
 }
 
 function openEditUserModal(userId) {
-  const user = users.find((u) => u.id === userId);
+  const user = users.find((u) => String(u.id) === String(userId));
   if (!user) return;
 
   document.getElementById("editUserId").value = user.id;
