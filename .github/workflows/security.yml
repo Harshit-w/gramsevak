@@ -45,6 +45,7 @@ jobs:
       - name: Install application and independent audit tool
         run: |
           python -m venv .venv-app
+          .venv-app/bin/python -m pip install --upgrade pip -c requirements-security.txt -c requirements.snapshot.txt
           .venv-app/bin/python -m pip install -r requirements.txt -c requirements.snapshot.txt
           .venv-app/bin/python -m pip check
           python -m pip install -r requirements-audit.txt
