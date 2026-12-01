@@ -18,7 +18,7 @@ colorama==0.4.6
 cryptography==50.0.2
 dataclasses-json==0.6.7
 distro==1.9.0
-dnspython==2.9.0
+dnspython==2.9.2
 durationpy==0.10
 email-validator==2.3.0
 fastapi==0.136.0
@@ -101,7 +101,7 @@ pydantic_core==2.46.3
 Pygments==2.20.0
 PyJWT==2.15.1
 pymupdf==1.28.2
-pypdf==6.21.2
+pypdf==6.21.4
 PyPika==0.51.1
 pyproject_hooks==1.2.0
 python-dateutil==2.9.0.post0
