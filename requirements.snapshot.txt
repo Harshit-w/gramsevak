@@ -132,7 +132,7 @@ starlette==1.9.0
 sympy==1.14.0
 tavily-python==0.8.5
 tenacity==9.1.4
-threadpoolctl==3.6.0
+threadpoolctl==3.7.0
 tiktoken==0.14.0
 tokenizers==0.23.3
 torch==2.14.1
